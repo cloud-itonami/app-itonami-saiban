@@ -1,0 +1,90 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-saiban-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiSaiban",
+  "ontologySha256": "a2ac0c0205b3428bf0467fe9c89447829527afa9dc0c4fdabc8261eb83bf9ffb",
+  "ontologyMetadataSha256": "24c0f10b46ec3c8b4f9329e008de9bab2aebe7770562054fec8d0d0e763b2cc7",
+  "sdkTreeSha256": "57d6c3e47b6cf4595d07ee499c82862362b4fc9b17f29c02817d9a9cf32888cc",
+  "fileCount": 20,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "60f975ae34a69822c3a246b907e77209ad9eebe5d7b942501d5ab54a4a169635"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "979e3cf0c907329145db1e382cce0713c7fab2c89e98eedbbadaf3b7013c03a0"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "06d1b495e094e737c5bb1b68e2868e3c5350021da5d16113a45b5cb057cffd5c"
+    },
+    {
+      "path": "sdk/ontology/actions/assignJudgeToCourt.ts",
+      "sha256": "a33c8cd8ad890f4c585a3d104afb5163ce47746481d10187274f467f47aada3a"
+    },
+    {
+      "path": "sdk/ontology/actions/captureRegistrySnapshot.ts",
+      "sha256": "efb3f41bd872c4dd8d56b5bdf3e53614495220eb3409b67e72371adb54a2eb0e"
+    },
+    {
+      "path": "sdk/ontology/actions/fileSaibanJiken.ts",
+      "sha256": "74ae27a709d44b04a359a3417fe16bd805f65669386358549ef0984bfb39d476"
+    },
+    {
+      "path": "sdk/ontology/actions/registerSaibanCourt.ts",
+      "sha256": "a7225246546f7ebf8b06d96c476d6043fe707776e0f38b32e20a839af3bc0cd7"
+    },
+    {
+      "path": "sdk/ontology/actions/resolveSaibanJiken.ts",
+      "sha256": "f55668a7297898e1925f9af4962d92a46178d4d8b57bab65681acf64313f60b8"
+    },
+    {
+      "path": "sdk/ontology/actions/scheduleTrialEvent.ts",
+      "sha256": "89c13a90b5a6e9ae3ba5fa3b2270d7911567c31906ca19ef6be8d08749ce4972"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "cb8c9adc2f81204c601138d06c86575f9ceda6bd3f00dfd03a0433c5eb66cea6"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "f351feae4a85d06bb087dc5e7b28da1524bb658c921411151415edc97c884fce"
+    },
+    {
+      "path": "sdk/ontology/objects/SaibanCourt.ts",
+      "sha256": "23be69cada9e411885becb2ce0d17ef272c46b2bb453d40c51425a6fbc38a222"
+    },
+    {
+      "path": "sdk/ontology/objects/SaibanJiken.ts",
+      "sha256": "a30f349115a01d9cc4bd235edac677f6f1a5747ba9d7a816ad4f69a1fd51ee50"
+    },
+    {
+      "path": "sdk/ontology/objects/SaibanJudge.ts",
+      "sha256": "a8e13359ab080a06591524f13ba1c155003fd3be374abf80f14ade58ea4eadd0"
+    },
+    {
+      "path": "sdk/ontology/objects/SaibanKankatsu.ts",
+      "sha256": "4a62146d88e9b43ab80268b12110e7fa0294249b22af5aef1e6a042b4b0050b5"
+    },
+    {
+      "path": "sdk/ontology/objects/SaibanRegistrySnapshot.ts",
+      "sha256": "ffbc13f48898ae068855f86a7afee88756903cbd08f124a30995febf0a9c680e"
+    },
+    {
+      "path": "sdk/ontology/objects/SaibanTrialEvent.ts",
+      "sha256": "c9514901f70ff64aa51f39cac797f9a9aef9edf3ff2564d4ad40ee8de5486c3e"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}
