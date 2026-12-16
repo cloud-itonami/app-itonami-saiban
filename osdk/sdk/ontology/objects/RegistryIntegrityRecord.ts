@@ -1,7 +1,6 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { SaibanCourt } from './SaibanCourt.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -15,38 +14,39 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace SaibanJudge {
+export namespace RegistryIntegrityRecord {
   export type PropertyKeys =
-    | 'activeStatus'
-    | 'appointmentDate'
+    | 'byteCount'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'judgeName'
-    | 'judgeRomaji'
-    | 'specializationCode'
+    | 'isIntegrityPass'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'sourceDigest'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'verificationTimestamp'
+    | 'verifiedDigest';
 
-  export interface Links {
-    readonly servingCourt: $SingleLinkAccessor<SaibanCourt>;
-  }
+  export type Links = {};
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ActiveStatus'
+     *   display name: 'ByteCount'
      */
-    readonly activeStatus: $PropType['boolean'] | undefined;
+    readonly byteCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'AppointmentDate'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly appointmentDate: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -80,21 +80,27 @@ export namespace SaibanJudge {
     /**
      *   property status: active
      *
-     *   display name: 'JudgeName'
+     *   display name: 'IsIntegrityPass'
      */
-    readonly judgeName: $PropType['string'] | undefined;
+    readonly isIntegrityPass: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'JudgeRomaji'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly judgeRomaji: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SpecializationCode'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly specializationCode: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SourceDigest'
+     */
+    readonly sourceDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -107,38 +113,50 @@ export namespace SaibanJudge {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VerificationTimestamp'
+     */
+    readonly verificationTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VerifiedDigest'
+     */
+    readonly verifiedDigest: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<SaibanJudge, SaibanJudge.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<RegistryIntegrityRecord, RegistryIntegrityRecord.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof SaibanJudge.Props = keyof SaibanJudge.Props,
-  > = $Osdk.Instance<SaibanJudge, OPTIONS, K>;
+    K extends keyof RegistryIntegrityRecord.Props = keyof RegistryIntegrityRecord.Props,
+  > = $Osdk.Instance<RegistryIntegrityRecord, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof SaibanJudge.Props = keyof SaibanJudge.Props,
+    K extends keyof RegistryIntegrityRecord.Props = keyof RegistryIntegrityRecord.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface SaibanJudge extends $ObjectTypeDefinition {
+export interface RegistryIntegrityRecord extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'SaibanJudge';
+  apiName: 'RegistryIntegrityRecord';
   primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: SaibanJudge.ObjectSet;
-    props: SaibanJudge.Props;
-    linksType: SaibanJudge.Links;
-    strictProps: SaibanJudge.StrictProps;
+    objectSet: RegistryIntegrityRecord.ObjectSet;
+    props: RegistryIntegrityRecord.Props;
+    linksType: RegistryIntegrityRecord.Links;
+    strictProps: RegistryIntegrityRecord.StrictProps;
     requiredProps: 'entityId';
-    apiName: 'SaibanJudge';
-    description: 'A judicial officer assigned to a court, tracking appointment status and specialization areas.';
-    displayName: 'Judge Record';
+    apiName: 'RegistryIntegrityRecord';
+    description: 'An integrity verification record ensuring the registry data matches its authoritative source, supporting the byte-level equivalence checks described in the repository documentation';
+    displayName: 'Registry Integrity Record';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -146,14 +164,12 @@ export interface SaibanJudge extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
-    links: {
-      servingCourt: $ObjectMetadata.Link<SaibanCourt, false>;
-    };
+    links: {};
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
@@ -161,15 +177,15 @@ export interface SaibanJudge extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ActiveStatus'
+       *   display name: 'ByteCount'
        */
-      activeStatus: $PropertyDef<'boolean', 'nullable', 'single'>;
+      byteCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'AppointmentDate'
+       *   display name: 'CanonicalTargetId'
        */
-      appointmentDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,21 +219,27 @@ export interface SaibanJudge extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'JudgeName'
+       *   display name: 'IsIntegrityPass'
        */
-      judgeName: $PropertyDef<'string', 'nullable', 'single'>;
+      isIntegrityPass: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'JudgeRomaji'
+       *   display name: 'OntologyVerificationState'
        */
-      judgeRomaji: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SpecializationCode'
+       *   display name: 'RepositoryAnchorId'
        */
-      specializationCode: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SourceDigest'
+       */
+      sourceDigest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -230,8 +252,20 @@ export interface SaibanJudge extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VerificationTimestamp'
+       */
+      verificationTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VerifiedDigest'
+       */
+      verifiedDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
-    rid: 'ri.SaibanJudge';
+    rid: 'ri.RegistryIntegrityRecord';
     status: 'ACTIVE';
     titleProperty: 'entityId';
     type: 'object';
@@ -239,13 +273,13 @@ export interface SaibanJudge extends $ObjectTypeDefinition {
   };
 }
 
-export const SaibanJudge = {
+export const RegistryIntegrityRecord = {
   type: 'object',
-  apiName: 'SaibanJudge',
+  apiName: 'RegistryIntegrityRecord',
   osdkMetadata: $osdkMetadata,
   primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.SaibanJudge',
+    rid: 'ri.RegistryIntegrityRecord',
   },
-} satisfies SaibanJudge & { internalDoNotUseMetadata: { rid: string } } as SaibanJudge;
+} satisfies RegistryIntegrityRecord & { internalDoNotUseMetadata: { rid: string } } as RegistryIntegrityRecord;

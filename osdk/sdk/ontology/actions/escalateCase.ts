@@ -8,20 +8,32 @@ import type {
 } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 
-export namespace captureRegistrySnapshot {
+export namespace escalateCase {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    capturedAt: {
-      displayName: 'CapturedAt';
-      multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
-    };
-    checksumHash: {
-      displayName: 'ChecksumHash';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
       type: 'string';
+    };
+    caseNumber: {
+      displayName: 'CaseNumber';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    caseType: {
+      displayName: 'CaseType';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    complexityScore: {
+      displayName: 'ComplexityScore';
+      multiplicity: false;
+      nullable: true;
+      type: 'double';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -47,29 +59,41 @@ export namespace captureRegistrySnapshot {
       nullable: false;
       type: 'string';
     };
+    filingDate: {
+      displayName: 'FilingDate';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
+    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    snapshotVersion: {
-      displayName: 'SnapshotVersion';
+    isEscalated: {
+      displayName: 'IsEscalated';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
+      type: 'boolean';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
-    totalCourtCount: {
-      displayName: 'TotalCourtCount';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
-      type: 'integer';
+      nullable: true;
+      type: 'string';
     };
-    totalJudgeCount: {
-      displayName: 'TotalJudgeCount';
+    status: {
+      displayName: 'Status';
       multiplicity: false;
-      nullable: false;
-      type: 'integer';
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,12 +110,16 @@ export namespace captureRegistrySnapshot {
   };
 
   /**
-   * Generates an immutable point-in-time snapshot of the current court and judge registry state with integrity checksum.
+   * Escalates a case to a higher jurisdictional court, updating the case status and reassigning trial events.
    */
   export interface Params {
-    readonly capturedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly checksumHash?: ActionParam.PrimitiveType<'string'> | null;
+    readonly caseNumber: ActionParam.PrimitiveType<'string'>;
+
+    readonly caseType: ActionParam.PrimitiveType<'string'>;
+
+    readonly complexityScore?: ActionParam.PrimitiveType<'double'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -101,13 +129,17 @@ export namespace captureRegistrySnapshot {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
+    readonly filingDate: ActionParam.PrimitiveType<'timestamp'>;
+
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly snapshotVersion: ActionParam.PrimitiveType<'string'>;
+    readonly isEscalated?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly totalCourtCount: ActionParam.PrimitiveType<'integer'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly totalJudgeCount: ActionParam.PrimitiveType<'integer'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly status?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,68 +149,72 @@ export namespace captureRegistrySnapshot {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Generates an immutable point-in-time snapshot of the current court and judge registry state with integrity checksum.
+     * Escalates a case to a higher jurisdictional court, updating the case status and reassigning trial events.
      */
     applyAction<OP extends ApplyActionOptions>(
-      args: captureRegistrySnapshot.Params,
+      args: escalateCase.Params,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
 
     batchApplyAction<OP extends ApplyBatchActionOptions>(
-      args: ReadonlyArray<captureRegistrySnapshot.Params>,
+      args: ReadonlyArray<escalateCase.Params>,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
   }
 }
 
 /**
- * Generates an immutable point-in-time snapshot of the current court and judge registry state with integrity checksum.
+ * Escalates a case to a higher jurisdictional court, updating the case status and reassigning trial events.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"timestamp">} [capturedAt]
- * @param {ActionParam.PrimitiveType<"string">} [checksumHash]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} caseNumber
+ * @param {ActionParam.PrimitiveType<"string">} caseType
+ * @param {ActionParam.PrimitiveType<"double">} [complexityScore]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
+ * @param {ActionParam.PrimitiveType<"timestamp">} filingDate
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} snapshotVersion
- * @param {ActionParam.PrimitiveType<"integer">} totalCourtCount
- * @param {ActionParam.PrimitiveType<"integer">} totalJudgeCount
+ * @param {ActionParam.PrimitiveType<"boolean">} [isEscalated]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} [status]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
-export interface captureRegistrySnapshot extends ActionDefinition<captureRegistrySnapshot.Signatures> {
+export interface escalateCase extends ActionDefinition<escalateCase.Signatures> {
   __DefinitionMetadata?: {
-    apiName: 'captureRegistrySnapshot';
-    description: 'Generates an immutable point-in-time snapshot of the current court and judge registry state with integrity checksum.';
-    displayName: 'Capture Registry Snapshot';
+    apiName: 'escalateCase';
+    description: 'Escalates a case to a higher jurisdictional court, updating the case status and reassigning trial events.';
+    displayName: 'Escalate Case';
     modifiedEntities: {
-      SaibanRegistrySnapshot: {
+      CaseRecord: {
         created: true;
         modified: false;
       };
     };
-    parameters: captureRegistrySnapshot.ParamsDefinition;
-    rid: 'ri.action.capture-registry-snapshot';
+    parameters: escalateCase.ParamsDefinition;
+    rid: 'ri.action.escalate-case';
     status: 'ACTIVE';
     type: 'action';
-    unsanitizedApiName: 'capture-registry-snapshot';
+    unsanitizedApiName: 'escalate-case';
 
-    signatures: captureRegistrySnapshot.Signatures;
+    signatures: escalateCase.Signatures;
   };
-  apiName: 'captureRegistrySnapshot';
+  apiName: 'escalateCase';
   type: 'action';
-  unsanitizedApiName: 'capture-registry-snapshot';
+  unsanitizedApiName: 'escalate-case';
   osdkMetadata: typeof $osdkMetadata;
 }
 
-export const captureRegistrySnapshot: captureRegistrySnapshot = {
-  apiName: 'captureRegistrySnapshot',
+export const escalateCase: escalateCase = {
+  apiName: 'escalateCase',
   type: 'action',
-  unsanitizedApiName: 'capture-registry-snapshot',
+  unsanitizedApiName: 'escalate-case',
   osdkMetadata: $osdkMetadata,
 };

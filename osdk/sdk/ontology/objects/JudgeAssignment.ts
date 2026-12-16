@@ -1,7 +1,8 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { SaibanCourt } from './SaibanCourt.js';
+import type { CourtRegistry } from './CourtRegistry.js';
+import type { TrialEvent } from './TrialEvent.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -15,43 +16,54 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace SaibanKankatsu {
+export namespace JudgeAssignment {
   export type PropertyKeys =
+    | 'assignmentEnd'
+    | 'assignmentStart'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'effectiveFrom'
-    | 'effectiveTo'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'priorityRank'
-    | 'scopeCode'
+    | 'isRotationActive'
+    | 'judgeName'
+    | 'judgeRank'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly governingCourt: $SingleLinkAccessor<SaibanCourt>;
+    readonly court: $SingleLinkAccessor<CourtRegistry>;
+    readonly judgeAssignment: $SingleLinkAccessor<TrialEvent>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
+     *   display name: 'AssignmentEnd'
+     */
+    readonly assignmentEnd: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'AssignmentStart'
+     */
+    readonly assignmentStart: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'EffectiveFrom'
-     */
-    readonly effectiveFrom: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'EffectiveTo'
-     */
-    readonly effectiveTo: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -79,15 +91,33 @@ export namespace SaibanKankatsu {
     /**
      *   property status: active
      *
-     *   display name: 'PriorityRank'
+     *   display name: 'IsRotationActive'
      */
-    readonly priorityRank: $PropType['integer'] | undefined;
+    readonly isRotationActive: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ScopeCode'
+     *   display name: 'JudgeName'
      */
-    readonly scopeCode: $PropType['string'] | undefined;
+    readonly judgeName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'JudgeRank'
+     */
+    readonly judgeRank: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -103,35 +133,35 @@ export namespace SaibanKankatsu {
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<SaibanKankatsu, SaibanKankatsu.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<JudgeAssignment, JudgeAssignment.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof SaibanKankatsu.Props = keyof SaibanKankatsu.Props,
-  > = $Osdk.Instance<SaibanKankatsu, OPTIONS, K>;
+    K extends keyof JudgeAssignment.Props = keyof JudgeAssignment.Props,
+  > = $Osdk.Instance<JudgeAssignment, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof SaibanKankatsu.Props = keyof SaibanKankatsu.Props,
+    K extends keyof JudgeAssignment.Props = keyof JudgeAssignment.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface SaibanKankatsu extends $ObjectTypeDefinition {
+export interface JudgeAssignment extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'SaibanKankatsu';
+  apiName: 'JudgeAssignment';
   primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: SaibanKankatsu.ObjectSet;
-    props: SaibanKankatsu.Props;
-    linksType: SaibanKankatsu.Links;
-    strictProps: SaibanKankatsu.StrictProps;
+    objectSet: JudgeAssignment.ObjectSet;
+    props: JudgeAssignment.Props;
+    linksType: JudgeAssignment.Links;
+    strictProps: JudgeAssignment.StrictProps;
     requiredProps: 'entityId';
-    apiName: 'SaibanKankatsu';
-    description: 'A mapping record linking a court to its defined jurisdictional scope, determining which cases fall under its authority.';
-    displayName: 'Jurisdiction Mapping';
+    apiName: 'JudgeAssignment';
+    description: 'An assignment record linking a judge to a specific court or case, tracking judicial appointments and rotations.';
+    displayName: 'Judge Assignment';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -139,13 +169,14 @@ export interface SaibanKankatsu extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      governingCourt: $ObjectMetadata.Link<SaibanCourt, false>;
+      court: $ObjectMetadata.Link<CourtRegistry, false>;
+      judgeAssignment: $ObjectMetadata.Link<TrialEvent, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -154,21 +185,27 @@ export interface SaibanKankatsu extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'AssignmentEnd'
+       */
+      assignmentEnd: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'AssignmentStart'
+       */
+      assignmentStart: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'EffectiveFrom'
-       */
-      effectiveFrom: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'EffectiveTo'
-       */
-      effectiveTo: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -196,15 +233,33 @@ export interface SaibanKankatsu extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'PriorityRank'
+       *   display name: 'IsRotationActive'
        */
-      priorityRank: $PropertyDef<'integer', 'nullable', 'single'>;
+      isRotationActive: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ScopeCode'
+       *   display name: 'JudgeName'
        */
-      scopeCode: $PropertyDef<'string', 'nullable', 'single'>;
+      judgeName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'JudgeRank'
+       */
+      judgeRank: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -218,7 +273,7 @@ export interface SaibanKankatsu extends $ObjectTypeDefinition {
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
-    rid: 'ri.SaibanKankatsu';
+    rid: 'ri.JudgeAssignment';
     status: 'ACTIVE';
     titleProperty: 'entityId';
     type: 'object';
@@ -226,13 +281,13 @@ export interface SaibanKankatsu extends $ObjectTypeDefinition {
   };
 }
 
-export const SaibanKankatsu = {
+export const JudgeAssignment = {
   type: 'object',
-  apiName: 'SaibanKankatsu',
+  apiName: 'JudgeAssignment',
   osdkMetadata: $osdkMetadata,
   primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.SaibanKankatsu',
+    rid: 'ri.JudgeAssignment',
   },
-} satisfies SaibanKankatsu & { internalDoNotUseMetadata: { rid: string } } as SaibanKankatsu;
+} satisfies JudgeAssignment & { internalDoNotUseMetadata: { rid: string } } as JudgeAssignment;

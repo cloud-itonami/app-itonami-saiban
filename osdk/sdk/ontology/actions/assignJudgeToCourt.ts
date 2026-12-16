@@ -11,17 +11,23 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace assignJudgeToCourt {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    activeStatus: {
-      displayName: 'ActiveStatus';
-      multiplicity: false;
-      nullable: true;
-      type: 'boolean';
-    };
-    appointmentDate: {
-      displayName: 'AppointmentDate';
+    assignmentEnd: {
+      displayName: 'AssignmentEnd';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
+    };
+    assignmentStart: {
+      displayName: 'AssignmentStart';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -53,22 +59,34 @@ export namespace assignJudgeToCourt {
       nullable: false;
       type: 'string';
     };
+    isRotationActive: {
+      displayName: 'IsRotationActive';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
     judgeName: {
       displayName: 'JudgeName';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    judgeRomaji: {
-      displayName: 'JudgeRomaji';
+    judgeRank: {
+      displayName: 'JudgeRank';
       multiplicity: false;
       nullable: false;
+      type: 'integer';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
-    specializationCode: {
-      displayName: 'SpecializationCode';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -86,12 +104,14 @@ export namespace assignJudgeToCourt {
   };
 
   /**
-   * Links a judge record to a court entity, updating the judge's active assignment and recording the appointment.
+   * Creates a judge assignment record linking a judge to a specific court, enforcing rank and rotation constraints.
    */
   export interface Params {
-    readonly activeStatus?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly assignmentEnd?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly appointmentDate?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly assignmentStart: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -103,11 +123,15 @@ export namespace assignJudgeToCourt {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
+    readonly isRotationActive?: ActionParam.PrimitiveType<'boolean'> | null;
+
     readonly judgeName: ActionParam.PrimitiveType<'string'>;
 
-    readonly judgeRomaji: ActionParam.PrimitiveType<'string'>;
+    readonly judgeRank: ActionParam.PrimitiveType<'integer'>;
 
-    readonly specializationCode: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace assignJudgeToCourt {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Links a judge record to a court entity, updating the judge's active assignment and recording the appointment.
+     * Creates a judge assignment record linking a judge to a specific court, enforcing rank and rotation constraints.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: assignJudgeToCourt.Params,
@@ -132,32 +156,35 @@ export namespace assignJudgeToCourt {
 }
 
 /**
- * Links a judge record to a court entity, updating the judge's active assignment and recording the appointment.
+ * Creates a judge assignment record linking a judge to a specific court, enforcing rank and rotation constraints.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"boolean">} [activeStatus]
- * @param {ActionParam.PrimitiveType<"timestamp">} [appointmentDate]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [assignmentEnd]
+ * @param {ActionParam.PrimitiveType<"timestamp">} assignmentStart
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
+ * @param {ActionParam.PrimitiveType<"boolean">} [isRotationActive]
  * @param {ActionParam.PrimitiveType<"string">} judgeName
- * @param {ActionParam.PrimitiveType<"string">} judgeRomaji
- * @param {ActionParam.PrimitiveType<"string">} specializationCode
+ * @param {ActionParam.PrimitiveType<"integer">} judgeRank
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface assignJudgeToCourt extends ActionDefinition<assignJudgeToCourt.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'assignJudgeToCourt';
-    description: "Links a judge record to a court entity, updating the judge's active assignment and recording the appointment.";
+    description: 'Creates a judge assignment record linking a judge to a specific court, enforcing rank and rotation constraints.';
     displayName: 'Assign Judge to Court';
     modifiedEntities: {
-      SaibanJudge: {
+      JudgeAssignment: {
         created: true;
         modified: false;
       };

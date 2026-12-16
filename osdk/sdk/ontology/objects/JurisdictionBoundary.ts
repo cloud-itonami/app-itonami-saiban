@@ -1,10 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { SaibanJudge } from './SaibanJudge.js';
-import type { SaibanJiken } from './SaibanJiken.js';
-import type { SaibanKankatsu } from './SaibanKankatsu.js';
-import type { SaibanRegistrySnapshot } from './SaibanRegistrySnapshot.js';
+import type { CourtRegistry } from './CourtRegistry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,41 +15,41 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace SaibanCourt {
+export namespace JurisdictionBoundary {
   export type PropertyKeys =
-    | 'courtName'
-    | 'courtRomaji'
+    | 'boundaryName'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
+    | 'geographicScope'
     | 'governanceStatus'
     | 'isActive'
-    | 'jurisdictionLevel'
-    | 'registeredAt'
+    | 'ontologyVerificationState'
+    | 'priorityOrder'
+    | 'repositoryAnchorId'
+    | 'subjectMatterType'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly assignedJudges: SaibanJudge.ObjectSet;
-    readonly caseRecord: $SingleLinkAccessor<SaibanJiken>;
-    readonly jurisdictionMappings: SaibanKankatsu.ObjectSet;
-    readonly snapshotRecord: $SingleLinkAccessor<SaibanRegistrySnapshot>;
+    readonly coveredCourts: CourtRegistry.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CourtName'
+     *   display name: 'BoundaryName'
      */
-    readonly courtName: $PropType['string'] | undefined;
+    readonly boundaryName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'CourtRomaji'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly courtRomaji: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -80,6 +77,12 @@ export namespace SaibanCourt {
     /**
      *   property status: active
      *
+     *   display name: 'GeographicScope'
+     */
+    readonly geographicScope: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
@@ -92,15 +95,27 @@ export namespace SaibanCourt {
     /**
      *   property status: active
      *
-     *   display name: 'JurisdictionLevel'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly jurisdictionLevel: $PropType['integer'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RegisteredAt'
+     *   display name: 'PriorityOrder'
      */
-    readonly registeredAt: $PropType['timestamp'] | undefined;
+    readonly priorityOrder: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SubjectMatterType'
+     */
+    readonly subjectMatterType: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -116,35 +131,35 @@ export namespace SaibanCourt {
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<SaibanCourt, SaibanCourt.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<JurisdictionBoundary, JurisdictionBoundary.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof SaibanCourt.Props = keyof SaibanCourt.Props,
-  > = $Osdk.Instance<SaibanCourt, OPTIONS, K>;
+    K extends keyof JurisdictionBoundary.Props = keyof JurisdictionBoundary.Props,
+  > = $Osdk.Instance<JurisdictionBoundary, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof SaibanCourt.Props = keyof SaibanCourt.Props,
+    K extends keyof JurisdictionBoundary.Props = keyof JurisdictionBoundary.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface SaibanCourt extends $ObjectTypeDefinition {
+export interface JurisdictionBoundary extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'SaibanCourt';
+  apiName: 'JurisdictionBoundary';
   primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: SaibanCourt.ObjectSet;
-    props: SaibanCourt.Props;
-    linksType: SaibanCourt.Links;
-    strictProps: SaibanCourt.StrictProps;
+    objectSet: JurisdictionBoundary.ObjectSet;
+    props: JurisdictionBoundary.Props;
+    linksType: JurisdictionBoundary.Links;
+    strictProps: JurisdictionBoundary.StrictProps;
     requiredProps: 'entityId';
-    apiName: 'SaibanCourt';
-    description: 'A registered court entity within the Saiban jurisdictional registry, representing a judicial body with defined authority scope.';
-    displayName: 'Court Registry Entry';
+    apiName: 'JurisdictionBoundary';
+    description: 'A defined jurisdictional boundary mapping geographic or subject-matter scope to courts and cases.';
+    displayName: 'Jurisdiction Boundary';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -152,16 +167,13 @@ export interface SaibanCourt extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      assignedJudges: $ObjectMetadata.Link<SaibanJudge, true>;
-      caseRecord: $ObjectMetadata.Link<SaibanJiken, false>;
-      jurisdictionMappings: $ObjectMetadata.Link<SaibanKankatsu, true>;
-      snapshotRecord: $ObjectMetadata.Link<SaibanRegistrySnapshot, false>;
+      coveredCourts: $ObjectMetadata.Link<CourtRegistry, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -170,15 +182,15 @@ export interface SaibanCourt extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CourtName'
+       *   display name: 'BoundaryName'
        */
-      courtName: $PropertyDef<'string', 'nullable', 'single'>;
+      boundaryName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'CourtRomaji'
+       *   display name: 'CanonicalTargetId'
        */
-      courtRomaji: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -206,6 +218,12 @@ export interface SaibanCourt extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'GeographicScope'
+       */
+      geographicScope: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
@@ -218,15 +236,27 @@ export interface SaibanCourt extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'JurisdictionLevel'
+       *   display name: 'OntologyVerificationState'
        */
-      jurisdictionLevel: $PropertyDef<'integer', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RegisteredAt'
+       *   display name: 'PriorityOrder'
        */
-      registeredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      priorityOrder: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SubjectMatterType'
+       */
+      subjectMatterType: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -240,7 +270,7 @@ export interface SaibanCourt extends $ObjectTypeDefinition {
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
-    rid: 'ri.SaibanCourt';
+    rid: 'ri.JurisdictionBoundary';
     status: 'ACTIVE';
     titleProperty: 'entityId';
     type: 'object';
@@ -248,13 +278,13 @@ export interface SaibanCourt extends $ObjectTypeDefinition {
   };
 }
 
-export const SaibanCourt = {
+export const JurisdictionBoundary = {
   type: 'object',
-  apiName: 'SaibanCourt',
+  apiName: 'JurisdictionBoundary',
   osdkMetadata: $osdkMetadata,
   primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.SaibanCourt',
+    rid: 'ri.JurisdictionBoundary',
   },
-} satisfies SaibanCourt & { internalDoNotUseMetadata: { rid: string } } as SaibanCourt;
+} satisfies JurisdictionBoundary & { internalDoNotUseMetadata: { rid: string } } as JurisdictionBoundary;

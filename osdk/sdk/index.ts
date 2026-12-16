@@ -1,10 +1,10 @@
 export {
   assignJudgeToCourt,
-  captureRegistrySnapshot,
-  fileSaibanJiken,
-  registerSaibanCourt,
-  resolveSaibanJiken,
+  escalateCase,
+  fileCase,
+  registerCourt,
   scheduleTrialEvent,
+  verifyRegistryIntegrity,
 } from './ontology/actions.js';
 export * as $Actions from './ontology/actions.js';
 export {} from './ontology/agents.js';
@@ -12,12 +12,14 @@ export * as $Agents from './ontology/agents.js';
 export { DomainGovernedArtifact } from './ontology/interfaces.js';
 export * as $Interfaces from './ontology/interfaces.js';
 export {
-  SaibanCourt,
-  SaibanJiken,
-  SaibanJudge,
-  SaibanKankatsu,
-  SaibanRegistrySnapshot,
-  SaibanTrialEvent,
+  CaseRecord,
+  CourtRegistry,
+  RepositoryAnchor,
+  JudgeAssignment,
+  JurisdictionBoundary,
+  SekaiShushuDomain,
+  RegistryIntegrityRecord,
+  TrialEvent,
 } from './ontology/objects.js';
 export * as $Objects from './ontology/objects.js';
 export {} from './ontology/queries.js';

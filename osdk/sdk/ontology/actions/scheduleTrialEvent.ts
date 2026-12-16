@@ -11,17 +11,23 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace scheduleTrialEvent {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    continuationOrder: {
+      displayName: 'ContinuationOrder';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
-    };
-    durationMinutes: {
-      displayName: 'DurationMinutes';
-      multiplicity: false;
-      nullable: false;
-      type: 'integer';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -35,17 +41,23 @@ export namespace scheduleTrialEvent {
       nullable: false;
       type: 'string';
     };
+    estimatedDurationMinutes: {
+      displayName: 'EstimatedDurationMinutes';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
+    };
+    eventCategory: {
+      displayName: 'EventCategory';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     eventDate: {
       displayName: 'EventDate';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
-    };
-    eventStatus: {
-      displayName: 'EventStatus';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
     };
     executionMode: {
       displayName: 'ExecutionMode';
@@ -59,14 +71,20 @@ export namespace scheduleTrialEvent {
       nullable: false;
       type: 'string';
     };
-    isVirtual: {
-      displayName: 'IsVirtual';
+    isConfirmed: {
+      displayName: 'IsConfirmed';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
     };
-    resultSummary: {
-      displayName: 'ResultSummary';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -86,28 +104,34 @@ export namespace scheduleTrialEvent {
   };
 
   /**
-   * Creates a new trial event linked to an existing case, setting the hearing date and determining virtual or in-person format.
+   * Schedules a new trial event for a case, validating against court availability and judge assignments.
    */
   export interface Params {
-    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly durationMinutes: ActionParam.PrimitiveType<'integer'>;
+    readonly continuationOrder?: ActionParam.PrimitiveType<'integer'> | null;
+
+    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
     readonly entityId: ActionParam.PrimitiveType<'string'>;
 
-    readonly eventDate: ActionParam.PrimitiveType<'timestamp'>;
+    readonly estimatedDurationMinutes: ActionParam.PrimitiveType<'integer'>;
 
-    readonly eventStatus: ActionParam.PrimitiveType<'string'>;
+    readonly eventCategory: ActionParam.PrimitiveType<'string'>;
+
+    readonly eventDate: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isVirtual?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isConfirmed?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly resultSummary?: ActionParam.PrimitiveType<'string'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace scheduleTrialEvent {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Creates a new trial event linked to an existing case, setting the hearing date and determining virtual or in-person format.
+     * Schedules a new trial event for a case, validating against court availability and judge assignments.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: scheduleTrialEvent.Params,
@@ -132,32 +156,35 @@ export namespace scheduleTrialEvent {
 }
 
 /**
- * Creates a new trial event linked to an existing case, setting the hearing date and determining virtual or in-person format.
+ * Schedules a new trial event for a case, validating against court availability and judge assignments.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"integer">} [continuationOrder]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"integer">} durationMinutes
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
+ * @param {ActionParam.PrimitiveType<"integer">} estimatedDurationMinutes
+ * @param {ActionParam.PrimitiveType<"string">} eventCategory
  * @param {ActionParam.PrimitiveType<"timestamp">} eventDate
- * @param {ActionParam.PrimitiveType<"string">} eventStatus
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isVirtual]
- * @param {ActionParam.PrimitiveType<"string">} [resultSummary]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isConfirmed]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface scheduleTrialEvent extends ActionDefinition<scheduleTrialEvent.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'scheduleTrialEvent';
-    description: 'Creates a new trial event linked to an existing case, setting the hearing date and determining virtual or in-person format.';
+    description: 'Schedules a new trial event for a case, validating against court availability and judge assignments.';
     displayName: 'Schedule Trial Event';
     modifiedEntities: {
-      SaibanTrialEvent: {
+      TrialEvent: {
         created: true;
         modified: false;
       };

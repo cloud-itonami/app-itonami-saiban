@@ -6,117 +6,137 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-saiban")
   (:iri-base "https://itonami.cloud/ns/saiban-registry#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
-  (class :saiban-registry/SaibanCourt
+  (class :saiban-registry/CourtRegistry
     (:extends [:kotoba/Resource])
-    (:implements [:saiban-registry/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :saiban-registry/entityId)
-    (:required [:saiban-registry/entityId :saiban-registry/courtName :saiban-registry/courtRomaji :saiban-registry/jurisdictionLevel :saiban-registry/isActive :saiban-registry/registeredAt])
-    (:invariant "A court must have a unique entityId and a valid jurisdictionLevel between 1 and 4; isActive must be explicitly set at registration time.")
-    (:meaning "Establishes the canonical identity and authority scope of a registered court within the jurisdictional registry."))
+    (:required [:saiban-registry/entityId :saiban-registry/courtName :saiban-registry/courtCode :saiban-registry/jurisdictionLevel :saiban-registry/isActive :saiban-registry/registrationTimestamp :saiban-registry/lastVerifiedTimestamp])
+    (:invariant "A CourtRegistry entry must have a unique courtCode and isActive must be true before any JudgeAssignment or CaseRecord can reference it.")
+    (:meaning "governs-court-registry"))
 
-  (class :saiban-registry/SaibanJudge
+  (class :saiban-registry/JudgeAssignment
     (:extends [:kotoba/Resource])
-    (:implements [:saiban-registry/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :saiban-registry/entityId)
-    (:required [:saiban-registry/entityId :saiban-registry/judgeName :saiban-registry/judgeRomaji :saiban-registry/specializationCode :saiban-registry/appointmentDate :saiban-registry/activeStatus])
-    (:invariant "A judge record cannot be linked to a court where isActive is false; appointmentDate must precede any trial event assignment.")
-    (:meaning "Governs the relationship between a judge and their assigned court, ensuring only active judges are linked to operational courts."))
+    (:required [:saiban-registry/entityId :saiban-registry/judgeName :saiban-registry/judgeRank :saiban-registry/assignmentStart :saiban-registry/assignmentEnd :saiban-registry/isRotationActive])
+    (:invariant "A JudgeAssignment must not overlap with another active assignment for the same judgeName at overlapping assignmentStart/assignmentEnd timest")
+    (:meaning "governs-judicial-assignment"))
 
-  (class :saiban-registry/SaibanJiken
+  (class :saiban-registry/JurisdictionBoundary
     (:extends [:kotoba/Resource])
-    (:implements [:saiban-registry/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :saiban-registry/entityId)
-    (:required [:saiban-registry/entityId :saiban-registry/caseNumber :saiban-registry/caseTitle :saiban-registry/caseTypeCode :saiban-registry/filingDate :saiban-registry/isResolved :saiban-registry/complexityScore])
-    (:invariant "isResolved can only transition from false to true; once true, no new trial events may be scheduled for the case.")
-    (:meaning "Manages the full lifecycle of a case from filing through trial events to resolution, enforcing state transitions."))
+    (:required [:saiban-registry/entityId :saiban-registry/boundaryName :saiban-registry/geographicScope :saiban-registry/subjectMatterType :saiban-registry/priorityOrder :saiban-registry/isActive])
+    (:invariant "When multiple JurisdictionBoundary entries cover a CaseRecord, the one with the lowest priorityOrder determines the assigned CourtRegistry.")
+    (:meaning "governs-jurisdiction-boundary"))
 
-  (class :saiban-registry/SaibanTrialEvent
+  (class :saiban-registry/CaseRecord
     (:extends [:kotoba/Resource])
-    (:implements [:saiban-registry/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :saiban-registry/entityId)
-    (:required [:saiban-registry/entityId :saiban-registry/eventDate :saiban-registry/eventStatus :saiban-registry/durationMinutes :saiban-registry/isVirtual :saiban-registry/resultSummary])
-    (:invariant "eventDate must be after the parent case's filingDate; eventStatus cannot transition from 'held' or 'cancelled' back to 'scheduled'.")
-    (:meaning "Controls the scheduling and status management of trial events, ensuring temporal consistency and preventing conflicts."))
+    (:required [:saiban-registry/entityId :saiban-registry/caseNumber :saiban-registry/caseType :saiban-registry/filingDate :saiban-registry/status :saiban-registry/complexityScore :saiban-registry/isEscalated])
+    (:invariant "A CaseRecord in status 'resolved' or 'dismissed' must not have any TrialEvent with isConfirmed=true and eventDate in the future.")
+    (:meaning "governs-case-tracking"))
 
-  (class :saiban-registry/SaibanKankatsu
+  (class :saiban-registry/TrialEvent
     (:extends [:kotoba/Resource])
-    (:implements [:saiban-registry/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :saiban-registry/entityId)
-    (:required [:saiban-registry/entityId :saiban-registry/scopeCode :saiban-registry/priorityRank :saiban-registry/effectiveFrom :saiban-registry/effectiveTo])
-    (:invariant "effectiveFrom must be before effectiveTo (if effectiveTo is set); priorityRank must be unique among overlapping scope codes for the same cou")
-    (:meaning "Defines and constrains the jurisdictional boundaries of a court, determining case routing and priority resolution."))
+    (:required [:saiban-registry/entityId :saiban-registry/eventDate :saiban-registry/eventCategory :saiban-registry/estimatedDurationMinutes :saiban-registry/isConfirmed :saiban-registry/continuationOrder])
+    (:invariant "A TrialEvent's continuationOrder must be strictly increasing within its parent CaseRecord, and eventDate must be after the case filingDate.")
+    (:meaning "governs-trial-event"))
 
-  (class :saiban-registry/SaibanRegistrySnapshot
+  (class :saiban-registry/RegistryIntegrityRecord
     (:extends [:kotoba/Resource])
-    (:implements [:saiban-registry/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :saiban-registry/entityId)
-    (:required [:saiban-registry/entityId :saiban-registry/snapshotVersion :saiban-registry/totalCourtCount :saiban-registry/totalJudgeCount :saiban-registry/capturedAt :saiban-registry/checksumHash])
-    (:invariant "checksumHash must be non-null and computed over all captured court and judge records; totalCourtCount and totalJudgeCount must match the act")
-    (:meaning "Ensures that registry snapshots are immutable, verifiable, and consistent with the source data at capture time."))
+    (:required [:saiban-registry/entityId :saiban-registry/sourceDigest :saiban-registry/verifiedDigest :saiban-registry/byteCount :saiban-registry/verificationTimestamp :saiban-registry/isIntegrityPass])
+    (:invariant "A RegistryIntegrityRecord with isIntegrityPass=false must block any downstream action that depends on the affected source artifact until re-")
+    (:meaning "governs-registry-integrity"))
 
-  (relation :saiban-registry/courtAssignedJudge
-    (:from :saiban-registry/SaibanCourt)
-    (:to :saiban-registry/SaibanJudge)
+  (relation :saiban-registry/courtHasJudgeAssignment
+    (:from :saiban-registry/CourtRegistry)
+    (:to :saiban-registry/JudgeAssignment)
     (:foreign-key :saiban-registry/entityId))
 
-  (relation :saiban-registry/caseFiledInCourt
-    (:from :saiban-registry/SaibanJiken)
-    (:to :saiban-registry/SaibanCourt)
+  (relation :saiban-registry/jurisdictionCoversCourt
+    (:from :saiban-registry/JurisdictionBoundary)
+    (:to :saiban-registry/CourtRegistry)
     (:foreign-key :saiban-registry/entityId))
 
-  (relation :saiban-registry/caseHasTrialEvent
-    (:from :saiban-registry/SaibanJiken)
-    (:to :saiban-registry/SaibanTrialEvent)
+  (relation :saiban-registry/caseAssignedToCourt
+    (:from :saiban-registry/CaseRecord)
+    (:to :saiban-registry/CourtRegistry)
     (:foreign-key :saiban-registry/entityId))
 
-  (relation :saiban-registry/courtHasJurisdiction
-    (:from :saiban-registry/SaibanCourt)
-    (:to :saiban-registry/SaibanKankatsu)
+  (relation :saiban-registry/caseHasTrialEvents
+    (:from :saiban-registry/CaseRecord)
+    (:to :saiban-registry/TrialEvent)
     (:foreign-key :saiban-registry/entityId))
 
-  (relation :saiban-registry/snapshotCapturesCourt
-    (:from :saiban-registry/SaibanRegistrySnapshot)
-    (:to :saiban-registry/SaibanCourt)
+  (relation :saiban-registry/trialEventAssignedToJudge
+    (:from :saiban-registry/TrialEvent)
+    (:to :saiban-registry/JudgeAssignment)
     (:foreign-key :saiban-registry/entityId))
 
-  (action :saiban-registry/register-saiban-court
-    (:target :saiban-registry/SaibanCourt)
+  (cross-relation :saiban-registry/saibanRegistryToRepositoryAnchor
+    (:from :saiban-registry/CourtRegistry)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :saiban-registry/repositoryAnchorId))
+
+  (cross-relation :saiban-registry/saibanRegistryToCanonicalParent
+    (:from :saiban-registry/CourtRegistry)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :saiban-registry/canonicalTargetId))
+
+  (action :saiban-registry/register-court
+    (:target :saiban-registry/CourtRegistry)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Creates a new court registry entry with validated jurisdiction level and assigns initial operational status."))
+    (:meaning "Registers a new court entity in the Saiban jurisdictional registry with validation against existing entries."))
 
   (action :saiban-registry/assign-judge-to-court
-    (:target :saiban-registry/SaibanJudge)
+    (:target :saiban-registry/JudgeAssignment)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Links a judge record to a court entity, updating the judge's active assignment and recording the appointment."))
+    (:meaning "Creates a judge assignment record linking a judge to a specific court, enforcing rank and rotation constraints."))
 
-  (action :saiban-registry/file-saiban-jiken
-    (:target :saiban-registry/SaibanJiken)
+  (action :saiban-registry/file-case
+    (:target :saiban-registry/CaseRecord)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Registers a new case matter, assigns a case number, and links it to the appropriate court based on jurisdiction mapping."))
+    (:meaning "Files a new case record, computing initial complexity score and routing to appropriate jurisdiction."))
 
   (action :saiban-registry/schedule-trial-event
-    (:target :saiban-registry/SaibanTrialEvent)
+    (:target :saiban-registry/TrialEvent)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Creates a new trial event linked to an existing case, setting the hearing date and determining virtual or in-person format."))
+    (:meaning "Schedules a new trial event for a case, validating against court availability and judge assignments."))
 
-  (action :saiban-registry/capture-registry-snapshot
-    (:target :saiban-registry/SaibanRegistrySnapshot)
+  (action :saiban-registry/verify-registry-integrity
+    (:target :saiban-registry/RegistryIntegrityRecord)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Generates an immutable point-in-time snapshot of the current court and judge registry state with integrity checksum."))
+    (:meaning "Performs a byte-level integrity verification of registry artifacts against their authoritative source digest."))
 
-  (action :saiban-registry/resolve-saiban-jiken
-    (:target :saiban-registry/SaibanJiken)
+  (action :saiban-registry/escalate-case
+    (:target :saiban-registry/CaseRecord)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Marks a case as resolved, closes all pending trial events, and records the final disposition."))
+    (:meaning "Escalates a case to a higher jurisdictional court, updating the case status and reassigning trial events."))
 
 )

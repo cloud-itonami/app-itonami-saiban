@@ -8,23 +8,23 @@ import type {
 } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 
-export namespace resolveSaibanJiken {
+export namespace fileCase {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     caseNumber: {
       displayName: 'CaseNumber';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    caseTitle: {
-      displayName: 'CaseTitle';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    caseTypeCode: {
-      displayName: 'CaseTypeCode';
+    caseType: {
+      displayName: 'CaseType';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -62,7 +62,7 @@ export namespace resolveSaibanJiken {
     filingDate: {
       displayName: 'FilingDate';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'timestamp';
     };
     governanceStatus: {
@@ -71,11 +71,29 @@ export namespace resolveSaibanJiken {
       nullable: false;
       type: 'string';
     };
-    isResolved: {
-      displayName: 'IsResolved';
+    isEscalated: {
+      displayName: 'IsEscalated';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    status: {
+      displayName: 'Status';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -92,14 +110,14 @@ export namespace resolveSaibanJiken {
   };
 
   /**
-   * Marks a case as resolved, closes all pending trial events, and records the final disposition.
+   * Files a new case record, computing initial complexity score and routing to appropriate jurisdiction.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly caseNumber: ActionParam.PrimitiveType<'string'>;
 
-    readonly caseTitle: ActionParam.PrimitiveType<'string'>;
-
-    readonly caseTypeCode: ActionParam.PrimitiveType<'string'>;
+    readonly caseType: ActionParam.PrimitiveType<'string'>;
 
     readonly complexityScore?: ActionParam.PrimitiveType<'double'> | null;
 
@@ -111,11 +129,17 @@ export namespace resolveSaibanJiken {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly filingDate?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly filingDate: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isResolved?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isEscalated?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly status?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,69 +149,72 @@ export namespace resolveSaibanJiken {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Marks a case as resolved, closes all pending trial events, and records the final disposition.
+     * Files a new case record, computing initial complexity score and routing to appropriate jurisdiction.
      */
     applyAction<OP extends ApplyActionOptions>(
-      args: resolveSaibanJiken.Params,
+      args: fileCase.Params,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
 
     batchApplyAction<OP extends ApplyBatchActionOptions>(
-      args: ReadonlyArray<resolveSaibanJiken.Params>,
+      args: ReadonlyArray<fileCase.Params>,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
   }
 }
 
 /**
- * Marks a case as resolved, closes all pending trial events, and records the final disposition.
+ * Files a new case record, computing initial complexity score and routing to appropriate jurisdiction.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"string">} caseNumber
- * @param {ActionParam.PrimitiveType<"string">} caseTitle
- * @param {ActionParam.PrimitiveType<"string">} caseTypeCode
+ * @param {ActionParam.PrimitiveType<"string">} caseType
  * @param {ActionParam.PrimitiveType<"double">} [complexityScore]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"timestamp">} [filingDate]
+ * @param {ActionParam.PrimitiveType<"timestamp">} filingDate
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isResolved]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isEscalated]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} [status]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
-export interface resolveSaibanJiken extends ActionDefinition<resolveSaibanJiken.Signatures> {
+export interface fileCase extends ActionDefinition<fileCase.Signatures> {
   __DefinitionMetadata?: {
-    apiName: 'resolveSaibanJiken';
-    description: 'Marks a case as resolved, closes all pending trial events, and records the final disposition.';
-    displayName: 'Resolve Case';
+    apiName: 'fileCase';
+    description: 'Files a new case record, computing initial complexity score and routing to appropriate jurisdiction.';
+    displayName: 'File Case';
     modifiedEntities: {
-      SaibanJiken: {
+      CaseRecord: {
         created: true;
         modified: false;
       };
     };
-    parameters: resolveSaibanJiken.ParamsDefinition;
-    rid: 'ri.action.resolve-saiban-jiken';
+    parameters: fileCase.ParamsDefinition;
+    rid: 'ri.action.file-case';
     status: 'ACTIVE';
     type: 'action';
-    unsanitizedApiName: 'resolve-saiban-jiken';
+    unsanitizedApiName: 'file-case';
 
-    signatures: resolveSaibanJiken.Signatures;
+    signatures: fileCase.Signatures;
   };
-  apiName: 'resolveSaibanJiken';
+  apiName: 'fileCase';
   type: 'action';
-  unsanitizedApiName: 'resolve-saiban-jiken';
+  unsanitizedApiName: 'file-case';
   osdkMetadata: typeof $osdkMetadata;
 }
 
-export const resolveSaibanJiken: resolveSaibanJiken = {
-  apiName: 'resolveSaibanJiken',
+export const fileCase: fileCase = {
+  apiName: 'fileCase',
   type: 'action',
-  unsanitizedApiName: 'resolve-saiban-jiken',
+  unsanitizedApiName: 'file-case',
   osdkMetadata: $osdkMetadata,
 };

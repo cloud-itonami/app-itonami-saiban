@@ -2,30 +2,39 @@
   "actionTypes": {
     "assign-judge-to-court": {
       "apiName": "assign-judge-to-court",
-      "description": "Links a judge record to a court entity, updating the judge's active assignment and recording the appointment.",
+      "description": "Creates a judge assignment record linking a judge to a specific court, enforcing rank and rotation constraints.",
       "displayName": "Assign Judge to Court",
       "operations": [
         {
-          "objectTypeApiName": "SaibanJudge",
+          "objectTypeApiName": "JudgeAssignment",
           "type": "createObject"
         }
       ],
       "parameters": {
-        "activeStatus": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "ActiveStatus",
-          "required": false,
-          "typeClasses": []
-        },
-        "appointmentDate": {
+        "assignmentEnd": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "AppointmentDate",
+          "displayName": "AssignmentEnd",
+          "required": false,
+          "typeClasses": []
+        },
+        "assignmentStart": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "AssignmentStart",
+          "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
           "required": false,
           "typeClasses": []
         },
@@ -118,6 +127,15 @@
             }
           }
         },
+        "isRotationActive": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsRotationActive",
+          "required": false,
+          "typeClasses": []
+        },
         "judgeName": {
           "dataType": {
             "type": "string"
@@ -127,22 +145,31 @@
           "required": true,
           "typeClasses": []
         },
-        "judgeRomaji": {
+        "judgeRank": {
           "dataType": {
-            "type": "string"
+            "type": "integer"
           },
           "description": "",
-          "displayName": "JudgeRomaji",
+          "displayName": "JudgeRank",
           "required": true,
           "typeClasses": []
         },
-        "specializationCode": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "SpecializationCode",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -167,184 +194,26 @@
       "rid": "ri.action.assign-judge-to-court",
       "status": "ACTIVE"
     },
-    "capture-registry-snapshot": {
-      "apiName": "capture-registry-snapshot",
-      "description": "Generates an immutable point-in-time snapshot of the current court and judge registry state with integrity checksum.",
-      "displayName": "Capture Registry Snapshot",
+    "escalate-case": {
+      "apiName": "escalate-case",
+      "description": "Escalates a case to a higher jurisdictional court, updating the case status and reassigning trial events.",
+      "displayName": "Escalate Case",
       "operations": [
         {
-          "objectTypeApiName": "SaibanRegistrySnapshot",
+          "objectTypeApiName": "CaseRecord",
           "type": "createObject"
         }
       ],
       "parameters": {
-        "capturedAt": {
+        "canonicalTargetId": {
           "dataType": {
-            "type": "timestamp"
+            "type": "string"
           },
           "description": "",
-          "displayName": "CapturedAt",
+          "displayName": "CanonicalTargetId",
           "required": false,
           "typeClasses": []
         },
-        "checksumHash": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ChecksumHash",
-          "required": false,
-          "typeClasses": []
-        },
-        "createdAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "CreatedAt",
-          "required": true,
-          "typeClasses": []
-        },
-        "egressPermitted": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "EgressPermitted",
-          "required": true,
-          "typeClasses": []
-        },
-        "entityId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "EntityId",
-          "required": true,
-          "typeClasses": []
-        },
-        "executionMode": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ExecutionMode",
-          "required": true,
-          "typeClasses": [],
-          "validation": {
-            "defaultValidation": {
-              "allowedValues": {
-                "options": [
-                  {
-                    "displayName": "VALIDATE_ONLY",
-                    "value": "VALIDATE_ONLY"
-                  },
-                  {
-                    "displayName": "VALIDATE_AND_EXECUTE",
-                    "value": "VALIDATE_AND_EXECUTE"
-                  }
-                ],
-                "otherValuesAllowed": false,
-                "type": "oneOf"
-              }
-            }
-          }
-        },
-        "governanceStatus": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "GovernanceStatus",
-          "required": true,
-          "typeClasses": [],
-          "validation": {
-            "defaultValidation": {
-              "allowedValues": {
-                "options": [
-                  {
-                    "displayName": "admitted",
-                    "value": "admitted"
-                  },
-                  {
-                    "displayName": "passed",
-                    "value": "passed"
-                  },
-                  {
-                    "displayName": "recorded",
-                    "value": "recorded"
-                  },
-                  {
-                    "displayName": "blocked",
-                    "value": "blocked"
-                  }
-                ],
-                "otherValuesAllowed": false,
-                "type": "oneOf"
-              }
-            }
-          }
-        },
-        "snapshotVersion": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "SnapshotVersion",
-          "required": true,
-          "typeClasses": []
-        },
-        "totalCourtCount": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "TotalCourtCount",
-          "required": true,
-          "typeClasses": []
-        },
-        "totalJudgeCount": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "TotalJudgeCount",
-          "required": true,
-          "typeClasses": []
-        },
-        "updatedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "UpdatedAt",
-          "required": false,
-          "typeClasses": []
-        },
-        "validationDigest": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ValidationDigest",
-          "required": true,
-          "typeClasses": []
-        }
-      },
-      "rid": "ri.action.capture-registry-snapshot",
-      "status": "ACTIVE"
-    },
-    "file-saiban-jiken": {
-      "apiName": "file-saiban-jiken",
-      "description": "Registers a new case matter, assigns a case number, and links it to the appropriate court based on jurisdiction mapping.",
-      "displayName": "File New Case",
-      "operations": [
-        {
-          "objectTypeApiName": "SaibanJiken",
-          "type": "createObject"
-        }
-      ],
-      "parameters": {
         "caseNumber": {
           "dataType": {
             "type": "string"
@@ -354,21 +223,12 @@
           "required": true,
           "typeClasses": []
         },
-        "caseTitle": {
+        "caseType": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "CaseTitle",
-          "required": true,
-          "typeClasses": []
-        },
-        "caseTypeCode": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "CaseTypeCode",
+          "displayName": "CaseType",
           "required": true,
           "typeClasses": []
         },
@@ -441,7 +301,7 @@
           },
           "description": "",
           "displayName": "FilingDate",
-          "required": false,
+          "required": true,
           "typeClasses": []
         },
         "governanceStatus": {
@@ -479,12 +339,39 @@
             }
           }
         },
-        "isResolved": {
+        "isEscalated": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsResolved",
+          "displayName": "IsEscalated",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "status": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "Status",
           "required": false,
           "typeClasses": []
         },
@@ -507,35 +394,247 @@
           "typeClasses": []
         }
       },
-      "rid": "ri.action.file-saiban-jiken",
+      "rid": "ri.action.escalate-case",
       "status": "ACTIVE"
     },
-    "register-saiban-court": {
-      "apiName": "register-saiban-court",
-      "description": "Creates a new court registry entry with validated jurisdiction level and assigns initial operational status.",
-      "displayName": "Register Court",
+    "file-case": {
+      "apiName": "file-case",
+      "description": "Files a new case record, computing initial complexity score and routing to appropriate jurisdiction.",
+      "displayName": "File Case",
       "operations": [
         {
-          "objectTypeApiName": "SaibanCourt",
+          "objectTypeApiName": "CaseRecord",
           "type": "createObject"
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "caseNumber": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CaseNumber",
+          "required": true,
+          "typeClasses": []
+        },
+        "caseType": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CaseType",
+          "required": true,
+          "typeClasses": []
+        },
+        "complexityScore": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "ComplexityScore",
+          "required": false,
+          "typeClasses": []
+        },
+        "createdAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "CreatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "egressPermitted": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
+          "required": true,
+          "typeClasses": []
+        },
+        "executionMode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ExecutionMode",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "VALIDATE_ONLY",
+                    "value": "VALIDATE_ONLY"
+                  },
+                  {
+                    "displayName": "VALIDATE_AND_EXECUTE",
+                    "value": "VALIDATE_AND_EXECUTE"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "filingDate": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "FilingDate",
+          "required": true,
+          "typeClasses": []
+        },
+        "governanceStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "GovernanceStatus",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "admitted",
+                    "value": "admitted"
+                  },
+                  {
+                    "displayName": "passed",
+                    "value": "passed"
+                  },
+                  {
+                    "displayName": "recorded",
+                    "value": "recorded"
+                  },
+                  {
+                    "displayName": "blocked",
+                    "value": "blocked"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "isEscalated": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsEscalated",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "status": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "Status",
+          "required": false,
+          "typeClasses": []
+        },
+        "updatedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "UpdatedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "validationDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ValidationDigest",
+          "required": true,
+          "typeClasses": []
+        }
+      },
+      "rid": "ri.action.file-case",
+      "status": "ACTIVE"
+    },
+    "register-court": {
+      "apiName": "register-court",
+      "description": "Registers a new court entity in the Saiban jurisdictional registry with validation against existing entries.",
+      "displayName": "Register Court",
+      "operations": [
+        {
+          "objectTypeApiName": "CourtRegistry",
+          "type": "createObject"
+        }
+      ],
+      "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "courtCode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CourtCode",
+          "required": true,
+          "typeClasses": []
+        },
         "courtName": {
           "dataType": {
             "type": "string"
           },
           "description": "",
           "displayName": "CourtName",
-          "required": true,
-          "typeClasses": []
-        },
-        "courtRomaji": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "CourtRomaji",
           "required": true,
           "typeClasses": []
         },
@@ -646,12 +745,39 @@
           "required": true,
           "typeClasses": []
         },
-        "registeredAt": {
+        "lastVerifiedTimestamp": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "RegisteredAt",
+          "displayName": "LastVerifiedTimestamp",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "registrationTimestamp": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "RegistrationTimestamp",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -674,211 +800,44 @@
           "typeClasses": []
         }
       },
-      "rid": "ri.action.register-saiban-court",
-      "status": "ACTIVE"
-    },
-    "resolve-saiban-jiken": {
-      "apiName": "resolve-saiban-jiken",
-      "description": "Marks a case as resolved, closes all pending trial events, and records the final disposition.",
-      "displayName": "Resolve Case",
-      "operations": [
-        {
-          "objectTypeApiName": "SaibanJiken",
-          "type": "createObject"
-        }
-      ],
-      "parameters": {
-        "caseNumber": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "CaseNumber",
-          "required": true,
-          "typeClasses": []
-        },
-        "caseTitle": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "CaseTitle",
-          "required": true,
-          "typeClasses": []
-        },
-        "caseTypeCode": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "CaseTypeCode",
-          "required": true,
-          "typeClasses": []
-        },
-        "complexityScore": {
-          "dataType": {
-            "type": "double"
-          },
-          "description": "",
-          "displayName": "ComplexityScore",
-          "required": false,
-          "typeClasses": []
-        },
-        "createdAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "CreatedAt",
-          "required": true,
-          "typeClasses": []
-        },
-        "egressPermitted": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "EgressPermitted",
-          "required": true,
-          "typeClasses": []
-        },
-        "entityId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "EntityId",
-          "required": true,
-          "typeClasses": []
-        },
-        "executionMode": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ExecutionMode",
-          "required": true,
-          "typeClasses": [],
-          "validation": {
-            "defaultValidation": {
-              "allowedValues": {
-                "options": [
-                  {
-                    "displayName": "VALIDATE_ONLY",
-                    "value": "VALIDATE_ONLY"
-                  },
-                  {
-                    "displayName": "VALIDATE_AND_EXECUTE",
-                    "value": "VALIDATE_AND_EXECUTE"
-                  }
-                ],
-                "otherValuesAllowed": false,
-                "type": "oneOf"
-              }
-            }
-          }
-        },
-        "filingDate": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "FilingDate",
-          "required": false,
-          "typeClasses": []
-        },
-        "governanceStatus": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "GovernanceStatus",
-          "required": true,
-          "typeClasses": [],
-          "validation": {
-            "defaultValidation": {
-              "allowedValues": {
-                "options": [
-                  {
-                    "displayName": "admitted",
-                    "value": "admitted"
-                  },
-                  {
-                    "displayName": "passed",
-                    "value": "passed"
-                  },
-                  {
-                    "displayName": "recorded",
-                    "value": "recorded"
-                  },
-                  {
-                    "displayName": "blocked",
-                    "value": "blocked"
-                  }
-                ],
-                "otherValuesAllowed": false,
-                "type": "oneOf"
-              }
-            }
-          }
-        },
-        "isResolved": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsResolved",
-          "required": false,
-          "typeClasses": []
-        },
-        "updatedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "UpdatedAt",
-          "required": false,
-          "typeClasses": []
-        },
-        "validationDigest": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ValidationDigest",
-          "required": true,
-          "typeClasses": []
-        }
-      },
-      "rid": "ri.action.resolve-saiban-jiken",
+      "rid": "ri.action.register-court",
       "status": "ACTIVE"
     },
     "schedule-trial-event": {
       "apiName": "schedule-trial-event",
-      "description": "Creates a new trial event linked to an existing case, setting the hearing date and determining virtual or in-person format.",
+      "description": "Schedules a new trial event for a case, validating against court availability and judge assignments.",
       "displayName": "Schedule Trial Event",
       "operations": [
         {
-          "objectTypeApiName": "SaibanTrialEvent",
+          "objectTypeApiName": "TrialEvent",
           "type": "createObject"
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "continuationOrder": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "ContinuationOrder",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
           "displayName": "CreatedAt",
-          "required": true,
-          "typeClasses": []
-        },
-        "durationMinutes": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "DurationMinutes",
           "required": true,
           "typeClasses": []
         },
@@ -897,6 +856,24 @@
           },
           "description": "",
           "displayName": "EntityId",
+          "required": true,
+          "typeClasses": []
+        },
+        "estimatedDurationMinutes": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "EstimatedDurationMinutes",
+          "required": true,
+          "typeClasses": []
+        },
+        "eventCategory": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EventCategory",
           "required": true,
           "typeClasses": []
         },
@@ -909,15 +886,6 @@
           "required": true,
           "typeClasses": []
         },
-        "eventStatus": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "EventStatus",
-          "required": true,
-          "typeClasses": []
-        },
         "executionMode": {
           "dataType": {
             "type": "string"
@@ -980,21 +948,30 @@
             }
           }
         },
-        "isVirtual": {
+        "isConfirmed": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsVirtual",
+          "displayName": "IsConfirmed",
           "required": false,
           "typeClasses": []
         },
-        "resultSummary": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ResultSummary",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -1019,121 +996,307 @@
       },
       "rid": "ri.action.schedule-trial-event",
       "status": "ACTIVE"
+    },
+    "verify-registry-integrity": {
+      "apiName": "verify-registry-integrity",
+      "description": "Performs a byte-level integrity verification of registry artifacts against their authoritative source digest.",
+      "displayName": "Verify Registry Integrity",
+      "operations": [
+        {
+          "objectTypeApiName": "RegistryIntegrityRecord",
+          "type": "createObject"
+        }
+      ],
+      "parameters": {
+        "byteCount": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "ByteCount",
+          "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "createdAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "CreatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "egressPermitted": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
+          "required": true,
+          "typeClasses": []
+        },
+        "executionMode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ExecutionMode",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "VALIDATE_ONLY",
+                    "value": "VALIDATE_ONLY"
+                  },
+                  {
+                    "displayName": "VALIDATE_AND_EXECUTE",
+                    "value": "VALIDATE_AND_EXECUTE"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "governanceStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "GovernanceStatus",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "admitted",
+                    "value": "admitted"
+                  },
+                  {
+                    "displayName": "passed",
+                    "value": "passed"
+                  },
+                  {
+                    "displayName": "recorded",
+                    "value": "recorded"
+                  },
+                  {
+                    "displayName": "blocked",
+                    "value": "blocked"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "isIntegrityPass": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsIntegrityPass",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "sourceDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SourceDigest",
+          "required": true,
+          "typeClasses": []
+        },
+        "updatedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "UpdatedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "validationDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ValidationDigest",
+          "required": true,
+          "typeClasses": []
+        },
+        "verificationTimestamp": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "VerificationTimestamp",
+          "required": false,
+          "typeClasses": []
+        },
+        "verifiedDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "VerifiedDigest",
+          "required": true,
+          "typeClasses": []
+        }
+      },
+      "rid": "ri.action.verify-registry-integrity",
+      "status": "ACTIVE"
     }
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-saiban under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
-    "SaibanCourt": {
+    "CaseRecord": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1142,238 +1305,27 @@
       },
       "linkTypes": [
         {
-          "apiName": "assignedJudges",
+          "apiName": "assignedCases",
           "cardinality": "MANY",
-          "displayName": "assignedJudges",
-          "linkTypeRid": "ri.SaibanCourt.court-assigned-judge.SaibanJudge",
-          "objectTypeApiName": "SaibanJudge",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "caseRecord",
-          "cardinality": "ONE",
-          "displayName": "caseRecord",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.SaibanJiken.case-filed-in-court.SaibanCourt",
-          "objectTypeApiName": "SaibanJiken",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "jurisdictionMappings",
-          "cardinality": "MANY",
-          "displayName": "jurisdictionMappings",
-          "linkTypeRid": "ri.SaibanCourt.court-has-jurisdiction.SaibanKankatsu",
-          "objectTypeApiName": "SaibanKankatsu",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "snapshotRecord",
-          "cardinality": "ONE",
-          "displayName": "snapshotRecord",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.SaibanRegistrySnapshot.snapshot-captures-court.SaibanCourt",
-          "objectTypeApiName": "SaibanRegistrySnapshot",
-          "status": "ACTIVE"
-        }
-      ],
-      "objectType": {
-        "aliases": [],
-        "apiName": "SaibanCourt",
-        "datasources": [],
-        "description": "A registered court entity within the Saiban jurisdictional registry, representing a judicial body with defined authority scope.",
-        "displayName": "Court Registry Entry",
-        "icon": {
-          "color": "#2D72D2",
-          "name": "cube",
-          "type": "blueprint"
-        },
-        "pluralDisplayName": "",
-        "primaryKey": "entityId",
-        "properties": {
-          "courtName": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "CourtName",
-            "rid": "ri.SaibanCourt.courtName",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "courtRomaji": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "CourtRomaji",
-            "rid": "ri.SaibanCourt.courtRomaji",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "createdAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "CreatedAt",
-            "rid": "ri.SaibanCourt.createdAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "egressPermitted": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "EgressPermitted",
-            "rid": "ri.SaibanCourt.egressPermitted",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "entityId": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "EntityId",
-            "rid": "ri.SaibanCourt.entityId",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "executionMode": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "ExecutionMode",
-            "rid": "ri.SaibanCourt.executionMode",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "governanceStatus": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "GovernanceStatus",
-            "rid": "ri.SaibanCourt.governanceStatus",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "isActive": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "IsActive",
-            "rid": "ri.SaibanCourt.isActive",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "jurisdictionLevel": {
-            "dataType": {
-              "type": "integer"
-            },
-            "displayName": "JurisdictionLevel",
-            "rid": "ri.SaibanCourt.jurisdictionLevel",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "registeredAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "RegisteredAt",
-            "rid": "ri.SaibanCourt.registeredAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "updatedAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "UpdatedAt",
-            "rid": "ri.SaibanCourt.updatedAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "validationDigest": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "ValidationDigest",
-            "rid": "ri.SaibanCourt.validationDigest",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          }
-        },
-        "rid": "ri.SaibanCourt",
-        "status": "ACTIVE",
-        "titleProperty": "entityId"
-      },
-      "sharedPropertyTypeMapping": {}
-    },
-    "SaibanJiken": {
-      "implementsInterfaces": [],
-      "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
-          "actionTypes": {},
-          "links": {},
-          "properties": {},
-          "propertiesV2": {}
-        }
-      },
-      "linkTypes": [
-        {
-          "apiName": "filedCases",
-          "cardinality": "MANY",
-          "displayName": "filedCases",
-          "linkTypeRid": "ri.SaibanJiken.case-filed-in-court.SaibanCourt",
-          "objectTypeApiName": "SaibanCourt",
+          "displayName": "assignedCases",
+          "linkTypeRid": "ri.CaseRecord.case-assigned-to-court.CourtRegistry",
+          "objectTypeApiName": "CourtRegistry",
           "status": "ACTIVE"
         },
         {
           "apiName": "trialEvents",
           "cardinality": "MANY",
           "displayName": "trialEvents",
-          "linkTypeRid": "ri.SaibanJiken.case-has-trial-event.SaibanTrialEvent",
-          "objectTypeApiName": "SaibanTrialEvent",
+          "linkTypeRid": "ri.CaseRecord.case-has-trial-events.TrialEvent",
+          "objectTypeApiName": "TrialEvent",
           "status": "ACTIVE"
         }
       ],
       "objectType": {
         "aliases": [],
-        "apiName": "SaibanJiken",
+        "apiName": "CaseRecord",
         "datasources": [],
-        "description": "A legal case (jiken) tracked within the Saiban system, representing a dispute or matter brought before a court.",
+        "description": "A case (jiken) tracked within the Saiban system, representing a legal matter under adjudication.",
         "displayName": "Case Record",
         "icon": {
           "color": "#2D72D2",
@@ -1383,36 +1335,36 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.CaseRecord.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "caseNumber": {
             "dataType": {
               "type": "string"
             },
             "displayName": "CaseNumber",
-            "rid": "ri.SaibanJiken.caseNumber",
+            "rid": "ri.CaseRecord.caseNumber",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "caseTitle": {
+          "caseType": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "CaseTitle",
-            "rid": "ri.SaibanJiken.caseTitle",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "caseTypeCode": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "CaseTypeCode",
-            "rid": "ri.SaibanJiken.caseTypeCode",
+            "displayName": "CaseType",
+            "rid": "ri.CaseRecord.caseType",
             "status": {
               "type": "active"
             },
@@ -1424,7 +1376,7 @@
               "type": "double"
             },
             "displayName": "ComplexityScore",
-            "rid": "ri.SaibanJiken.complexityScore",
+            "rid": "ri.CaseRecord.complexityScore",
             "status": {
               "type": "active"
             },
@@ -1436,7 +1388,7 @@
               "type": "timestamp"
             },
             "displayName": "CreatedAt",
-            "rid": "ri.SaibanJiken.createdAt",
+            "rid": "ri.CaseRecord.createdAt",
             "status": {
               "type": "active"
             },
@@ -1448,7 +1400,7 @@
               "type": "boolean"
             },
             "displayName": "EgressPermitted",
-            "rid": "ri.SaibanJiken.egressPermitted",
+            "rid": "ri.CaseRecord.egressPermitted",
             "status": {
               "type": "active"
             },
@@ -1460,7 +1412,7 @@
               "type": "string"
             },
             "displayName": "EntityId",
-            "rid": "ri.SaibanJiken.entityId",
+            "rid": "ri.CaseRecord.entityId",
             "status": {
               "type": "active"
             },
@@ -1472,7 +1424,7 @@
               "type": "string"
             },
             "displayName": "ExecutionMode",
-            "rid": "ri.SaibanJiken.executionMode",
+            "rid": "ri.CaseRecord.executionMode",
             "status": {
               "type": "active"
             },
@@ -1484,7 +1436,7 @@
               "type": "timestamp"
             },
             "displayName": "FilingDate",
-            "rid": "ri.SaibanJiken.filingDate",
+            "rid": "ri.CaseRecord.filingDate",
             "status": {
               "type": "active"
             },
@@ -1496,19 +1448,55 @@
               "type": "string"
             },
             "displayName": "GovernanceStatus",
-            "rid": "ri.SaibanJiken.governanceStatus",
+            "rid": "ri.CaseRecord.governanceStatus",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isResolved": {
+          "isEscalated": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsResolved",
-            "rid": "ri.SaibanJiken.isResolved",
+            "displayName": "IsEscalated",
+            "rid": "ri.CaseRecord.isEscalated",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.CaseRecord.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.CaseRecord.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "status": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Status",
+            "rid": "ri.CaseRecord.status",
             "status": {
               "type": "active"
             },
@@ -1520,7 +1508,7 @@
               "type": "timestamp"
             },
             "displayName": "UpdatedAt",
-            "rid": "ri.SaibanJiken.updatedAt",
+            "rid": "ri.CaseRecord.updatedAt",
             "status": {
               "type": "active"
             },
@@ -1532,7 +1520,7 @@
               "type": "string"
             },
             "displayName": "ValidationDigest",
-            "rid": "ri.SaibanJiken.validationDigest",
+            "rid": "ri.CaseRecord.validationDigest",
             "status": {
               "type": "active"
             },
@@ -1540,16 +1528,16 @@
             "visibility": "NORMAL"
           }
         },
-        "rid": "ri.SaibanJiken",
+        "rid": "ri.CaseRecord",
         "status": "ACTIVE",
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
-    "SaibanJudge": {
+    "CourtRegistry": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1558,21 +1546,56 @@
       },
       "linkTypes": [
         {
-          "apiName": "servingCourt",
+          "apiName": "judgeAssignments",
+          "cardinality": "MANY",
+          "displayName": "judgeAssignments",
+          "linkTypeRid": "ri.CourtRegistry.court-has-judge-assignment.JudgeAssignment",
+          "objectTypeApiName": "JudgeAssignment",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "jurisdiction",
           "cardinality": "ONE",
-          "displayName": "servingCourt",
+          "displayName": "jurisdiction",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.SaibanCourt.court-assigned-judge.SaibanJudge",
-          "objectTypeApiName": "SaibanCourt",
+          "linkTypeRid": "ri.JurisdictionBoundary.jurisdiction-covers-court.CourtRegistry",
+          "objectTypeApiName": "JurisdictionBoundary",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "court",
+          "cardinality": "ONE",
+          "displayName": "court",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.CaseRecord.case-assigned-to-court.CourtRegistry",
+          "objectTypeApiName": "CaseRecord",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.saiban-registry-to-repository-anchor.CourtRegistry",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.saiban-registry-to-canonical-parent.CourtRegistry",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
       "objectType": {
         "aliases": [],
-        "apiName": "SaibanJudge",
+        "apiName": "CourtRegistry",
         "datasources": [],
-        "description": "A judicial officer assigned to a court, tracking appointment status and specialization areas.",
-        "displayName": "Judge Record",
+        "description": "A registered court entity within the Saiban jurisdictional registry, representing a physical or virtual court venue.",
+        "displayName": "Court Registry",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
@@ -1581,24 +1604,36 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "activeStatus": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "ActiveStatus",
-            "rid": "ri.SaibanJudge.activeStatus",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.CourtRegistry.canonicalTargetId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "appointmentDate": {
+          "courtCode": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "AppointmentDate",
-            "rid": "ri.SaibanJudge.appointmentDate",
+            "displayName": "CourtCode",
+            "rid": "ri.CourtRegistry.courtCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "courtName": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CourtName",
+            "rid": "ri.CourtRegistry.courtName",
             "status": {
               "type": "active"
             },
@@ -1610,7 +1645,7 @@
               "type": "timestamp"
             },
             "displayName": "CreatedAt",
-            "rid": "ri.SaibanJudge.createdAt",
+            "rid": "ri.CourtRegistry.createdAt",
             "status": {
               "type": "active"
             },
@@ -1622,7 +1657,7 @@
               "type": "boolean"
             },
             "displayName": "EgressPermitted",
-            "rid": "ri.SaibanJudge.egressPermitted",
+            "rid": "ri.CourtRegistry.egressPermitted",
             "status": {
               "type": "active"
             },
@@ -1634,7 +1669,7 @@
               "type": "string"
             },
             "displayName": "EntityId",
-            "rid": "ri.SaibanJudge.entityId",
+            "rid": "ri.CourtRegistry.entityId",
             "status": {
               "type": "active"
             },
@@ -1646,7 +1681,7 @@
               "type": "string"
             },
             "displayName": "ExecutionMode",
-            "rid": "ri.SaibanJudge.executionMode",
+            "rid": "ri.CourtRegistry.executionMode",
             "status": {
               "type": "active"
             },
@@ -1658,7 +1693,262 @@
               "type": "string"
             },
             "displayName": "GovernanceStatus",
-            "rid": "ri.SaibanJudge.governanceStatus",
+            "rid": "ri.CourtRegistry.governanceStatus",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "isActive": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "IsActive",
+            "rid": "ri.CourtRegistry.isActive",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "jurisdictionLevel": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "JurisdictionLevel",
+            "rid": "ri.CourtRegistry.jurisdictionLevel",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "lastVerifiedTimestamp": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "LastVerifiedTimestamp",
+            "rid": "ri.CourtRegistry.lastVerifiedTimestamp",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.CourtRegistry.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "registrationTimestamp": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "RegistrationTimestamp",
+            "rid": "ri.CourtRegistry.registrationTimestamp",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.CourtRegistry.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "updatedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "UpdatedAt",
+            "rid": "ri.CourtRegistry.updatedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "validationDigest": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ValidationDigest",
+            "rid": "ri.CourtRegistry.validationDigest",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.CourtRegistry",
+        "status": "ACTIVE",
+        "titleProperty": "entityId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "JudgeAssignment": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {
+        "gov.DomainGovernedArtifact": {
+          "actionTypes": {},
+          "links": {},
+          "properties": {},
+          "propertiesV2": {}
+        }
+      },
+      "linkTypes": [
+        {
+          "apiName": "court",
+          "cardinality": "ONE",
+          "displayName": "court",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.CourtRegistry.court-has-judge-assignment.JudgeAssignment",
+          "objectTypeApiName": "CourtRegistry",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "judgeAssignment",
+          "cardinality": "ONE",
+          "displayName": "judgeAssignment",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.TrialEvent.trial-event-assigned-to-judge.JudgeAssignment",
+          "objectTypeApiName": "TrialEvent",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "JudgeAssignment",
+        "datasources": [],
+        "description": "An assignment record linking a judge to a specific court or case, tracking judicial appointments and rotations.",
+        "displayName": "Judge Assignment",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "entityId",
+        "properties": {
+          "assignmentEnd": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "AssignmentEnd",
+            "rid": "ri.JudgeAssignment.assignmentEnd",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "assignmentStart": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "AssignmentStart",
+            "rid": "ri.JudgeAssignment.assignmentStart",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.JudgeAssignment.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "createdAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "CreatedAt",
+            "rid": "ri.JudgeAssignment.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "egressPermitted": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "EgressPermitted",
+            "rid": "ri.JudgeAssignment.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.JudgeAssignment.entityId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "executionMode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ExecutionMode",
+            "rid": "ri.JudgeAssignment.executionMode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "governanceStatus": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "GovernanceStatus",
+            "rid": "ri.JudgeAssignment.governanceStatus",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "isRotationActive": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "IsRotationActive",
+            "rid": "ri.JudgeAssignment.isRotationActive",
             "status": {
               "type": "active"
             },
@@ -1670,205 +1960,43 @@
               "type": "string"
             },
             "displayName": "JudgeName",
-            "rid": "ri.SaibanJudge.judgeName",
+            "rid": "ri.JudgeAssignment.judgeName",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "judgeRomaji": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "JudgeRomaji",
-            "rid": "ri.SaibanJudge.judgeRomaji",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "specializationCode": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "SpecializationCode",
-            "rid": "ri.SaibanJudge.specializationCode",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "updatedAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "UpdatedAt",
-            "rid": "ri.SaibanJudge.updatedAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "validationDigest": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "ValidationDigest",
-            "rid": "ri.SaibanJudge.validationDigest",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          }
-        },
-        "rid": "ri.SaibanJudge",
-        "status": "ACTIVE",
-        "titleProperty": "entityId"
-      },
-      "sharedPropertyTypeMapping": {}
-    },
-    "SaibanKankatsu": {
-      "implementsInterfaces": [],
-      "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
-          "actionTypes": {},
-          "links": {},
-          "properties": {},
-          "propertiesV2": {}
-        }
-      },
-      "linkTypes": [
-        {
-          "apiName": "governingCourt",
-          "cardinality": "ONE",
-          "displayName": "governingCourt",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.SaibanCourt.court-has-jurisdiction.SaibanKankatsu",
-          "objectTypeApiName": "SaibanCourt",
-          "status": "ACTIVE"
-        }
-      ],
-      "objectType": {
-        "aliases": [],
-        "apiName": "SaibanKankatsu",
-        "datasources": [],
-        "description": "A mapping record linking a court to its defined jurisdictional scope, determining which cases fall under its authority.",
-        "displayName": "Jurisdiction Mapping",
-        "icon": {
-          "color": "#2D72D2",
-          "name": "cube",
-          "type": "blueprint"
-        },
-        "pluralDisplayName": "",
-        "primaryKey": "entityId",
-        "properties": {
-          "createdAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "CreatedAt",
-            "rid": "ri.SaibanKankatsu.createdAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "effectiveFrom": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "EffectiveFrom",
-            "rid": "ri.SaibanKankatsu.effectiveFrom",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "effectiveTo": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "EffectiveTo",
-            "rid": "ri.SaibanKankatsu.effectiveTo",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "egressPermitted": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "EgressPermitted",
-            "rid": "ri.SaibanKankatsu.egressPermitted",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "entityId": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "EntityId",
-            "rid": "ri.SaibanKankatsu.entityId",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "executionMode": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "ExecutionMode",
-            "rid": "ri.SaibanKankatsu.executionMode",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "governanceStatus": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "GovernanceStatus",
-            "rid": "ri.SaibanKankatsu.governanceStatus",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "priorityRank": {
+          "judgeRank": {
             "dataType": {
               "type": "integer"
             },
-            "displayName": "PriorityRank",
-            "rid": "ri.SaibanKankatsu.priorityRank",
+            "displayName": "JudgeRank",
+            "rid": "ri.JudgeAssignment.judgeRank",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "scopeCode": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ScopeCode",
-            "rid": "ri.SaibanKankatsu.scopeCode",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.JudgeAssignment.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.JudgeAssignment.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1880,7 +2008,7 @@
               "type": "timestamp"
             },
             "displayName": "UpdatedAt",
-            "rid": "ri.SaibanKankatsu.updatedAt",
+            "rid": "ri.JudgeAssignment.updatedAt",
             "status": {
               "type": "active"
             },
@@ -1892,7 +2020,7 @@
               "type": "string"
             },
             "displayName": "ValidationDigest",
-            "rid": "ri.SaibanKankatsu.validationDigest",
+            "rid": "ri.JudgeAssignment.validationDigest",
             "status": {
               "type": "active"
             },
@@ -1900,16 +2028,16 @@
             "visibility": "NORMAL"
           }
         },
-        "rid": "ri.SaibanKankatsu",
+        "rid": "ri.JudgeAssignment",
         "status": "ACTIVE",
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
-    "SaibanRegistrySnapshot": {
+    "JurisdictionBoundary": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1918,20 +2046,20 @@
       },
       "linkTypes": [
         {
-          "apiName": "capturedCourts",
+          "apiName": "coveredCourts",
           "cardinality": "MANY",
-          "displayName": "capturedCourts",
-          "linkTypeRid": "ri.SaibanRegistrySnapshot.snapshot-captures-court.SaibanCourt",
-          "objectTypeApiName": "SaibanCourt",
+          "displayName": "coveredCourts",
+          "linkTypeRid": "ri.JurisdictionBoundary.jurisdiction-covers-court.CourtRegistry",
+          "objectTypeApiName": "CourtRegistry",
           "status": "ACTIVE"
         }
       ],
       "objectType": {
         "aliases": [],
-        "apiName": "SaibanRegistrySnapshot",
+        "apiName": "JurisdictionBoundary",
         "datasources": [],
-        "description": "An immutable point-in-time snapshot of the court registry state, used for audit and migration verification.",
-        "displayName": "Registry Snapshot",
+        "description": "A defined jurisdictional boundary mapping geographic or subject-matter scope to courts and cases.",
+        "displayName": "Jurisdiction Boundary",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
@@ -1940,24 +2068,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "capturedAt": {
+          "boundaryName": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "CapturedAt",
-            "rid": "ri.SaibanRegistrySnapshot.capturedAt",
+            "displayName": "BoundaryName",
+            "rid": "ri.JurisdictionBoundary.boundaryName",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "checksumHash": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ChecksumHash",
-            "rid": "ri.SaibanRegistrySnapshot.checksumHash",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.JurisdictionBoundary.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1969,7 +2097,7 @@
               "type": "timestamp"
             },
             "displayName": "CreatedAt",
-            "rid": "ri.SaibanRegistrySnapshot.createdAt",
+            "rid": "ri.JurisdictionBoundary.createdAt",
             "status": {
               "type": "active"
             },
@@ -1981,7 +2109,7 @@
               "type": "boolean"
             },
             "displayName": "EgressPermitted",
-            "rid": "ri.SaibanRegistrySnapshot.egressPermitted",
+            "rid": "ri.JurisdictionBoundary.egressPermitted",
             "status": {
               "type": "active"
             },
@@ -1993,7 +2121,7 @@
               "type": "string"
             },
             "displayName": "EntityId",
-            "rid": "ri.SaibanRegistrySnapshot.entityId",
+            "rid": "ri.JurisdictionBoundary.entityId",
             "status": {
               "type": "active"
             },
@@ -2005,7 +2133,19 @@
               "type": "string"
             },
             "displayName": "ExecutionMode",
-            "rid": "ri.SaibanRegistrySnapshot.executionMode",
+            "rid": "ri.JurisdictionBoundary.executionMode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "geographicScope": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "GeographicScope",
+            "rid": "ri.JurisdictionBoundary.geographicScope",
             "status": {
               "type": "active"
             },
@@ -2017,43 +2157,67 @@
               "type": "string"
             },
             "displayName": "GovernanceStatus",
-            "rid": "ri.SaibanRegistrySnapshot.governanceStatus",
+            "rid": "ri.JurisdictionBoundary.governanceStatus",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "snapshotVersion": {
+          "isActive": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "IsActive",
+            "rid": "ri.JurisdictionBoundary.isActive",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SnapshotVersion",
-            "rid": "ri.SaibanRegistrySnapshot.snapshotVersion",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.JurisdictionBoundary.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "totalCourtCount": {
+          "priorityOrder": {
             "dataType": {
               "type": "integer"
             },
-            "displayName": "TotalCourtCount",
-            "rid": "ri.SaibanRegistrySnapshot.totalCourtCount",
+            "displayName": "PriorityOrder",
+            "rid": "ri.JurisdictionBoundary.priorityOrder",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "totalJudgeCount": {
+          "repositoryAnchorId": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "TotalJudgeCount",
-            "rid": "ri.SaibanRegistrySnapshot.totalJudgeCount",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.JurisdictionBoundary.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "subjectMatterType": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SubjectMatterType",
+            "rid": "ri.JurisdictionBoundary.subjectMatterType",
             "status": {
               "type": "active"
             },
@@ -2065,7 +2229,7 @@
               "type": "timestamp"
             },
             "displayName": "UpdatedAt",
-            "rid": "ri.SaibanRegistrySnapshot.updatedAt",
+            "rid": "ri.JurisdictionBoundary.updatedAt",
             "status": {
               "type": "active"
             },
@@ -2077,7 +2241,7 @@
               "type": "string"
             },
             "displayName": "ValidationDigest",
-            "rid": "ri.SaibanRegistrySnapshot.validationDigest",
+            "rid": "ri.JurisdictionBoundary.validationDigest",
             "status": {
               "type": "active"
             },
@@ -2085,16 +2249,228 @@
             "visibility": "NORMAL"
           }
         },
-        "rid": "ri.SaibanRegistrySnapshot",
+        "rid": "ri.JurisdictionBoundary",
         "status": "ACTIVE",
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
-    "SaibanTrialEvent": {
+    "RegistryIntegrityRecord": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
+          "actionTypes": {},
+          "links": {},
+          "properties": {},
+          "propertiesV2": {}
+        }
+      },
+      "linkTypes": [],
+      "objectType": {
+        "aliases": [],
+        "apiName": "RegistryIntegrityRecord",
+        "datasources": [],
+        "description": "An integrity verification record ensuring the registry data matches its authoritative source, supporting the byte-level equivalence checks described in the repository documentation",
+        "displayName": "Registry Integrity Record",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "entityId",
+        "properties": {
+          "byteCount": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "ByteCount",
+            "rid": "ri.RegistryIntegrityRecord.byteCount",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.RegistryIntegrityRecord.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "createdAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "CreatedAt",
+            "rid": "ri.RegistryIntegrityRecord.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "egressPermitted": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "EgressPermitted",
+            "rid": "ri.RegistryIntegrityRecord.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.RegistryIntegrityRecord.entityId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "executionMode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ExecutionMode",
+            "rid": "ri.RegistryIntegrityRecord.executionMode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "governanceStatus": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "GovernanceStatus",
+            "rid": "ri.RegistryIntegrityRecord.governanceStatus",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "isIntegrityPass": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "IsIntegrityPass",
+            "rid": "ri.RegistryIntegrityRecord.isIntegrityPass",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.RegistryIntegrityRecord.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.RegistryIntegrityRecord.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sourceDigest": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SourceDigest",
+            "rid": "ri.RegistryIntegrityRecord.sourceDigest",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "updatedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "UpdatedAt",
+            "rid": "ri.RegistryIntegrityRecord.updatedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "validationDigest": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ValidationDigest",
+            "rid": "ri.RegistryIntegrityRecord.validationDigest",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationTimestamp": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "VerificationTimestamp",
+            "rid": "ri.RegistryIntegrityRecord.verificationTimestamp",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verifiedDigest": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "VerifiedDigest",
+            "rid": "ri.RegistryIntegrityRecord.verifiedDigest",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.RegistryIntegrityRecord",
+        "status": "ACTIVE",
+        "titleProperty": "entityId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "TrialEvent": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -2103,20 +2479,28 @@
       },
       "linkTypes": [
         {
-          "apiName": "parentCase",
+          "apiName": "case",
           "cardinality": "ONE",
-          "displayName": "parentCase",
+          "displayName": "case",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.SaibanJiken.case-has-trial-event.SaibanTrialEvent",
-          "objectTypeApiName": "SaibanJiken",
+          "linkTypeRid": "ri.CaseRecord.case-has-trial-events.TrialEvent",
+          "objectTypeApiName": "CaseRecord",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "assignedTrialEvents",
+          "cardinality": "MANY",
+          "displayName": "assignedTrialEvents",
+          "linkTypeRid": "ri.TrialEvent.trial-event-assigned-to-judge.JudgeAssignment",
+          "objectTypeApiName": "JudgeAssignment",
           "status": "ACTIVE"
         }
       ],
       "objectType": {
         "aliases": [],
-        "apiName": "SaibanTrialEvent",
+        "apiName": "TrialEvent",
         "datasources": [],
-        "description": "A scheduled trial event (kiwa) associated with a case, tracking hearing dates and outcomes.",
+        "description": "A scheduled trial event (kiin) associated with a case, tracking hearings, deadlines, and procedural milestones.",
         "displayName": "Trial Event",
         "icon": {
           "color": "#2D72D2",
@@ -2126,24 +2510,36 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "createdAt": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "CreatedAt",
-            "rid": "ri.SaibanTrialEvent.createdAt",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.TrialEvent.canonicalTargetId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "durationMinutes": {
+          "continuationOrder": {
             "dataType": {
               "type": "integer"
             },
-            "displayName": "DurationMinutes",
-            "rid": "ri.SaibanTrialEvent.durationMinutes",
+            "displayName": "ContinuationOrder",
+            "rid": "ri.TrialEvent.continuationOrder",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "createdAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "CreatedAt",
+            "rid": "ri.TrialEvent.createdAt",
             "status": {
               "type": "active"
             },
@@ -2155,7 +2551,7 @@
               "type": "boolean"
             },
             "displayName": "EgressPermitted",
-            "rid": "ri.SaibanTrialEvent.egressPermitted",
+            "rid": "ri.TrialEvent.egressPermitted",
             "status": {
               "type": "active"
             },
@@ -2167,7 +2563,31 @@
               "type": "string"
             },
             "displayName": "EntityId",
-            "rid": "ri.SaibanTrialEvent.entityId",
+            "rid": "ri.TrialEvent.entityId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "estimatedDurationMinutes": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "EstimatedDurationMinutes",
+            "rid": "ri.TrialEvent.estimatedDurationMinutes",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "eventCategory": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EventCategory",
+            "rid": "ri.TrialEvent.eventCategory",
             "status": {
               "type": "active"
             },
@@ -2179,19 +2599,7 @@
               "type": "timestamp"
             },
             "displayName": "EventDate",
-            "rid": "ri.SaibanTrialEvent.eventDate",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "eventStatus": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "EventStatus",
-            "rid": "ri.SaibanTrialEvent.eventStatus",
+            "rid": "ri.TrialEvent.eventDate",
             "status": {
               "type": "active"
             },
@@ -2203,7 +2611,7 @@
               "type": "string"
             },
             "displayName": "ExecutionMode",
-            "rid": "ri.SaibanTrialEvent.executionMode",
+            "rid": "ri.TrialEvent.executionMode",
             "status": {
               "type": "active"
             },
@@ -2215,31 +2623,43 @@
               "type": "string"
             },
             "displayName": "GovernanceStatus",
-            "rid": "ri.SaibanTrialEvent.governanceStatus",
+            "rid": "ri.TrialEvent.governanceStatus",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isVirtual": {
+          "isConfirmed": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsVirtual",
-            "rid": "ri.SaibanTrialEvent.isVirtual",
+            "displayName": "IsConfirmed",
+            "rid": "ri.TrialEvent.isConfirmed",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "resultSummary": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ResultSummary",
-            "rid": "ri.SaibanTrialEvent.resultSummary",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.TrialEvent.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.TrialEvent.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -2251,7 +2671,7 @@
               "type": "timestamp"
             },
             "displayName": "UpdatedAt",
-            "rid": "ri.SaibanTrialEvent.updatedAt",
+            "rid": "ri.TrialEvent.updatedAt",
             "status": {
               "type": "active"
             },
@@ -2263,7 +2683,7 @@
               "type": "string"
             },
             "displayName": "ValidationDigest",
-            "rid": "ri.SaibanTrialEvent.validationDigest",
+            "rid": "ri.TrialEvent.validationDigest",
             "status": {
               "type": "active"
             },
@@ -2271,59 +2691,181 @@
             "visibility": "NORMAL"
           }
         },
-        "rid": "ri.SaibanTrialEvent",
+        "rid": "ri.TrialEvent",
         "status": "ACTIVE",
         "titleProperty": "entityId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "saibanRegistryGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "saibanRegistryGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.saiban-registry-to-repository-anchor.CourtRegistry",
+          "objectTypeApiName": "CourtRegistry",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "saibanRegistryDomainItems",
+          "cardinality": "MANY",
+          "displayName": "saibanRegistryDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.saiban-registry-to-canonical-parent.CourtRegistry",
+          "objectTypeApiName": "CourtRegistry",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
       },
       "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiSaiban",
-    "description": "Ontology for court registry, judge assignments, jurisdiction mapping, case tracking, and trial event scheduling within the Itonami Saiban system.",
+    "description": "Ontology for court registry, judge assignments, jurisdiction boundaries, case tracking, and trial event scheduling within the Itonami Saiban system.",
     "displayName": "Saiban Court Registry",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-saiban-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },
