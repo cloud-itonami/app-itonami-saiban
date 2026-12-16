@@ -1,7 +1,8 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { SaibanJiken } from './SaibanJiken.js';
+import type { CaseRecord } from './CaseRecord.js';
+import type { JudgeAssignment } from './JudgeAssignment.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -15,38 +16,48 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace SaibanTrialEvent {
+export namespace TrialEvent {
   export type PropertyKeys =
+    | 'canonicalTargetId'
+    | 'continuationOrder'
     | 'createdAt'
-    | 'durationMinutes'
     | 'egressPermitted'
     | 'entityId'
+    | 'estimatedDurationMinutes'
+    | 'eventCategory'
     | 'eventDate'
-    | 'eventStatus'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isVirtual'
-    | 'resultSummary'
+    | 'isConfirmed'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly parentCase: $SingleLinkAccessor<SaibanJiken>;
+    readonly assignedTrialEvents: JudgeAssignment.ObjectSet;
+    readonly case: $SingleLinkAccessor<CaseRecord>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CreatedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly createdAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'DurationMinutes'
+     *   display name: 'ContinuationOrder'
      */
-    readonly durationMinutes: $PropType['integer'] | undefined;
+    readonly continuationOrder: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CreatedAt'
+     */
+    readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -62,15 +73,21 @@ export namespace SaibanTrialEvent {
     /**
      *   property status: active
      *
-     *   display name: 'EventDate'
+     *   display name: 'EstimatedDurationMinutes'
      */
-    readonly eventDate: $PropType['timestamp'] | undefined;
+    readonly estimatedDurationMinutes: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'EventStatus'
+     *   display name: 'EventCategory'
      */
-    readonly eventStatus: $PropType['string'] | undefined;
+    readonly eventCategory: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EventDate'
+     */
+    readonly eventDate: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -86,15 +103,21 @@ export namespace SaibanTrialEvent {
     /**
      *   property status: active
      *
-     *   display name: 'IsVirtual'
+     *   display name: 'IsConfirmed'
      */
-    readonly isVirtual: $PropType['boolean'] | undefined;
+    readonly isConfirmed: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ResultSummary'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly resultSummary: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -110,34 +133,34 @@ export namespace SaibanTrialEvent {
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<SaibanTrialEvent, SaibanTrialEvent.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<TrialEvent, TrialEvent.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof SaibanTrialEvent.Props = keyof SaibanTrialEvent.Props,
-  > = $Osdk.Instance<SaibanTrialEvent, OPTIONS, K>;
+    K extends keyof TrialEvent.Props = keyof TrialEvent.Props,
+  > = $Osdk.Instance<TrialEvent, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof SaibanTrialEvent.Props = keyof SaibanTrialEvent.Props,
+    K extends keyof TrialEvent.Props = keyof TrialEvent.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface SaibanTrialEvent extends $ObjectTypeDefinition {
+export interface TrialEvent extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'SaibanTrialEvent';
+  apiName: 'TrialEvent';
   primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: SaibanTrialEvent.ObjectSet;
-    props: SaibanTrialEvent.Props;
-    linksType: SaibanTrialEvent.Links;
-    strictProps: SaibanTrialEvent.StrictProps;
+    objectSet: TrialEvent.ObjectSet;
+    props: TrialEvent.Props;
+    linksType: TrialEvent.Links;
+    strictProps: TrialEvent.StrictProps;
     requiredProps: 'entityId';
-    apiName: 'SaibanTrialEvent';
-    description: 'A scheduled trial event (kiwa) associated with a case, tracking hearing dates and outcomes.';
+    apiName: 'TrialEvent';
+    description: 'A scheduled trial event (kiin) associated with a case, tracking hearings, deadlines, and procedural milestones.';
     displayName: 'Trial Event';
     icon: {
       type: 'blueprint';
@@ -146,13 +169,14 @@ export interface SaibanTrialEvent extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      parentCase: $ObjectMetadata.Link<SaibanJiken, false>;
+      assignedTrialEvents: $ObjectMetadata.Link<JudgeAssignment, true>;
+      case: $ObjectMetadata.Link<CaseRecord, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,15 +185,21 @@ export interface SaibanTrialEvent extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CreatedAt'
+       *   display name: 'CanonicalTargetId'
        */
-      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'DurationMinutes'
+       *   display name: 'ContinuationOrder'
        */
-      durationMinutes: $PropertyDef<'integer', 'nullable', 'single'>;
+      continuationOrder: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CreatedAt'
+       */
+      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -185,15 +215,21 @@ export interface SaibanTrialEvent extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EventDate'
+       *   display name: 'EstimatedDurationMinutes'
        */
-      eventDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      estimatedDurationMinutes: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'EventStatus'
+       *   display name: 'EventCategory'
        */
-      eventStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      eventCategory: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EventDate'
+       */
+      eventDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -209,15 +245,21 @@ export interface SaibanTrialEvent extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsVirtual'
+       *   display name: 'IsConfirmed'
        */
-      isVirtual: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isConfirmed: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ResultSummary'
+       *   display name: 'OntologyVerificationState'
        */
-      resultSummary: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -231,7 +273,7 @@ export interface SaibanTrialEvent extends $ObjectTypeDefinition {
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
-    rid: 'ri.SaibanTrialEvent';
+    rid: 'ri.TrialEvent';
     status: 'ACTIVE';
     titleProperty: 'entityId';
     type: 'object';
@@ -239,13 +281,13 @@ export interface SaibanTrialEvent extends $ObjectTypeDefinition {
   };
 }
 
-export const SaibanTrialEvent = {
+export const TrialEvent = {
   type: 'object',
-  apiName: 'SaibanTrialEvent',
+  apiName: 'TrialEvent',
   osdkMetadata: $osdkMetadata,
   primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.SaibanTrialEvent',
+    rid: 'ri.TrialEvent',
   },
-} satisfies SaibanTrialEvent & { internalDoNotUseMetadata: { rid: string } } as SaibanTrialEvent;
+} satisfies TrialEvent & { internalDoNotUseMetadata: { rid: string } } as TrialEvent;

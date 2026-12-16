@@ -1,0 +1,36 @@
+; Markdown Documentation OaC Manifest for cloud-itonami/app-itonami-saiban
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology cloud.itonami.saibanregistry.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "cloud-itonami/app-itonami-saiban")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 4)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "AGENTS.md")
+    (:md/role :doc)
+    (:md/bytes 2831)
+    (:md/sha256 "58326beeedcc844ca0e6170ee32b251cca356ed9ec8dafeedaf2fbc251b2ab7d"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "README.md")
+    (:md/role :readme)
+    (:md/bytes 14170)
+    (:md/sha256 "af2a58cfbcf8970f035281534735ed2a336625fc84f8c83b363d69a9416da065"))
+
+  (instance :gov/DocumentationArtifact :md/doc-3
+    (:md/path "docs/operator-quickstart.md")
+    (:md/role :doc)
+    (:md/bytes 13107)
+    (:md/sha256 "4fde66d0761f9ce64bd187c118a363834661728c456cd0276a58dca424aef7ad"))
+
+  (instance :gov/DocumentationArtifact :md/doc-4
+    (:md/path "docs/oracle-cljs-release-20261117.md")
+    (:md/role :doc)
+    (:md/bytes 1254)
+    (:md/sha256 "5a1ed9d4bd7264ae133f06dcdf6a441295d436afa193ebc6812515925de256cb"))
+
+)

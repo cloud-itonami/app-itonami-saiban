@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,249 +34,333 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-saiban under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
 
-export const objSaibanCourt = defineObject({
-  apiName: "SaibanCourt",
-  displayName: "Court Registry Entry",
-  pluralDisplayName: "Court Registry Entrys",
-  description: "A registered court entity within the Saiban jurisdictional registry, representing a judicial body with defined authority scope.",
+export const objCourtRegistry = defineObject({
+  apiName: "CourtRegistry",
+  displayName: "Court Registry",
+  pluralDisplayName: "Court Registrys",
+  description: "A registered court entity within the Saiban jurisdictional registry, representing a physical or virtual court venue.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     courtName: str(),
-    courtRomaji: str(),
+    courtCode: str(),
     jurisdictionLevel: int(),
     isActive: bool(),
-    registeredAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    registrationTimestamp: ts(),
+    lastVerifiedTimestamp: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objSaibanJudge = defineObject({
-  apiName: "SaibanJudge",
-  displayName: "Judge Record",
-  pluralDisplayName: "Judge Records",
-  description: "A judicial officer assigned to a court, tracking appointment status and specialization areas.",
+export const objJudgeAssignment = defineObject({
+  apiName: "JudgeAssignment",
+  displayName: "Judge Assignment",
+  pluralDisplayName: "Judge Assignments",
+  description: "An assignment record linking a judge to a specific court or case, tracking judicial appointments and rotations.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     judgeName: str(),
-    judgeRomaji: str(),
-    specializationCode: str(),
-    appointmentDate: ts(),
-    activeStatus: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    judgeRank: int(),
+    assignmentStart: ts(),
+    assignmentEnd: ts(),
+    isRotationActive: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objSaibanJiken = defineObject({
-  apiName: "SaibanJiken",
+export const objJurisdictionBoundary = defineObject({
+  apiName: "JurisdictionBoundary",
+  displayName: "Jurisdiction Boundary",
+  pluralDisplayName: "Jurisdiction Boundarys",
+  description: "A defined jurisdictional boundary mapping geographic or subject-matter scope to courts and cases.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    boundaryName: str(),
+    geographicScope: str(),
+    subjectMatterType: str(),
+    priorityOrder: int(),
+    isActive: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objCaseRecord = defineObject({
+  apiName: "CaseRecord",
   displayName: "Case Record",
   pluralDisplayName: "Case Records",
-  description: "A legal case (jiken) tracked within the Saiban system, representing a dispute or matter brought before a court.",
+  description: "A case (jiken) tracked within the Saiban system, representing a legal matter under adjudication.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     caseNumber: str(),
-    caseTitle: str(),
-    caseTypeCode: str(),
+    caseType: str(),
     filingDate: ts(),
-    isResolved: bool(),
+    status: str(),
     complexityScore: dbl(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    isEscalated: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objSaibanTrialEvent = defineObject({
-  apiName: "SaibanTrialEvent",
+export const objTrialEvent = defineObject({
+  apiName: "TrialEvent",
   displayName: "Trial Event",
   pluralDisplayName: "Trial Events",
-  description: "A scheduled trial event (kiwa) associated with a case, tracking hearing dates and outcomes.",
+  description: "A scheduled trial event (kiin) associated with a case, tracking hearings, deadlines, and procedural milestones.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     eventDate: ts(),
-    eventStatus: str(),
-    durationMinutes: int(),
-    isVirtual: bool(),
-    resultSummary: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    eventCategory: str(),
+    estimatedDurationMinutes: int(),
+    isConfirmed: bool(),
+    continuationOrder: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objSaibanKankatsu = defineObject({
-  apiName: "SaibanKankatsu",
-  displayName: "Jurisdiction Mapping",
-  pluralDisplayName: "Jurisdiction Mappings",
-  description: "A mapping record linking a court to its defined jurisdictional scope, determining which cases fall under its authority.",
+export const objRegistryIntegrityRecord = defineObject({
+  apiName: "RegistryIntegrityRecord",
+  displayName: "Registry Integrity Record",
+  pluralDisplayName: "Registry Integrity Records",
+  description: "An integrity verification record ensuring the registry data matches its authoritative source, supporting the byte-level equivalence checks described in the repository documentation",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    scopeCode: str(),
-    priorityRank: int(),
-    effectiveFrom: ts(),
-    effectiveTo: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    sourceDigest: str(),
+    verifiedDigest: str(),
+    byteCount: int(),
+    verificationTimestamp: ts(),
+    isIntegrityPass: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objSaibanRegistrySnapshot = defineObject({
-  apiName: "SaibanRegistrySnapshot",
-  displayName: "Registry Snapshot",
-  pluralDisplayName: "Registry Snapshots",
-  description: "An immutable point-in-time snapshot of the court registry state, used for audit and migration verification.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    snapshotVersion: str(),
-    totalCourtCount: int(),
-    totalJudgeCount: int(),
-    capturedAt: ts(),
-    checksumHash: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const linkCourtAssignedJudge = defineLink({
-  apiName: "courtAssignedJudge",
+export const linkCourtHasJudgeAssignment = defineLink({
+  apiName: "courtHasJudgeAssignment",
   one: {
-    object: objSaibanCourt,
+    object: objCourtRegistry,
     metadata: {
-      apiName: "assignedJudges",
-      displayName: "assignedJudges",
-      pluralDisplayName: "assignedJudges",
+      apiName: "judgeAssignments",
+      displayName: "judgeAssignments",
+      pluralDisplayName: "judgeAssignments",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objSaibanJudge,
+    object: objJudgeAssignment,
     metadata: {
-      apiName: "servingCourt",
-      displayName: "servingCourt",
-      pluralDisplayName: "servingCourt",
+      apiName: "court",
+      displayName: "court",
+      pluralDisplayName: "court",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkCaseFiledInCourt = defineLink({
-  apiName: "caseFiledInCourt",
+export const linkJurisdictionCoversCourt = defineLink({
+  apiName: "jurisdictionCoversCourt",
   one: {
-    object: objSaibanJiken,
+    object: objJurisdictionBoundary,
     metadata: {
-      apiName: "filedCases",
-      displayName: "filedCases",
-      pluralDisplayName: "filedCases",
+      apiName: "coveredCourts",
+      displayName: "coveredCourts",
+      pluralDisplayName: "coveredCourts",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objSaibanCourt,
+    object: objCourtRegistry,
     metadata: {
-      apiName: "caseRecord",
-      displayName: "caseRecord",
-      pluralDisplayName: "caseRecord",
+      apiName: "jurisdiction",
+      displayName: "jurisdiction",
+      pluralDisplayName: "jurisdiction",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkCaseHasTrialEvent = defineLink({
-  apiName: "caseHasTrialEvent",
+export const linkCaseAssignedToCourt = defineLink({
+  apiName: "caseAssignedToCourt",
   one: {
-    object: objSaibanJiken,
+    object: objCaseRecord,
+    metadata: {
+      apiName: "assignedCases",
+      displayName: "assignedCases",
+      pluralDisplayName: "assignedCases",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objCourtRegistry,
+    metadata: {
+      apiName: "court",
+      displayName: "court",
+      pluralDisplayName: "court",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkCaseHasTrialEvents = defineLink({
+  apiName: "caseHasTrialEvents",
+  one: {
+    object: objCaseRecord,
     metadata: {
       apiName: "trialEvents",
       displayName: "trialEvents",
@@ -282,73 +369,96 @@ export const linkCaseHasTrialEvent = defineLink({
     },
   },
   toMany: {
-    object: objSaibanTrialEvent,
+    object: objTrialEvent,
     metadata: {
-      apiName: "parentCase",
-      displayName: "parentCase",
-      pluralDisplayName: "parentCase",
+      apiName: "case",
+      displayName: "case",
+      pluralDisplayName: "case",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkCourtHasJurisdiction = defineLink({
-  apiName: "courtHasJurisdiction",
+export const linkTrialEventAssignedToJudge = defineLink({
+  apiName: "trialEventAssignedToJudge",
   one: {
-    object: objSaibanCourt,
+    object: objTrialEvent,
     metadata: {
-      apiName: "jurisdictionMappings",
-      displayName: "jurisdictionMappings",
-      pluralDisplayName: "jurisdictionMappings",
+      apiName: "assignedTrialEvents",
+      displayName: "assignedTrialEvents",
+      pluralDisplayName: "assignedTrialEvents",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objSaibanKankatsu,
+    object: objJudgeAssignment,
     metadata: {
-      apiName: "governingCourt",
-      displayName: "governingCourt",
-      pluralDisplayName: "governingCourt",
+      apiName: "judgeAssignment",
+      displayName: "judgeAssignment",
+      pluralDisplayName: "judgeAssignment",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkSnapshotCapturesCourt = defineLink({
-  apiName: "snapshotCapturesCourt",
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "saibanRegistryToRepositoryAnchor",
   one: {
-    object: objSaibanRegistrySnapshot,
+    object: extRepositoryAnchor as unknown as ObjectType,
     metadata: {
-      apiName: "capturedCourts",
-      displayName: "capturedCourts",
-      pluralDisplayName: "capturedCourts",
+      apiName: "saibanRegistryGovernedRecords",
+      displayName: "saibanRegistryGovernedRecords",
+      pluralDisplayName: "saibanRegistryGovernedRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objSaibanCourt,
+    object: objCourtRegistry,
     metadata: {
-      apiName: "snapshotRecord",
-      displayName: "snapshotRecord",
-      pluralDisplayName: "snapshotRecord",
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "repositoryAnchorId",
 });
 
-export const actionRegisterSaibanCourt = defineCreateObjectAction({
-  objectType: objSaibanCourt,
-  apiName: "register-saiban-court",
+export const linkToCanonicalParent = defineLink({
+  apiName: "saibanRegistryToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "saibanRegistryDomainItems",
+      displayName: "saibanRegistryDomainItems",
+      pluralDisplayName: "saibanRegistryDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objCourtRegistry,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
+export const actionRegisterCourt = defineCreateObjectAction({
+  objectType: objCourtRegistry,
+  apiName: "register-court",
   displayName: "Register Court",
-  description: "Creates a new court registry entry with validated jurisdiction level and assigns initial operational status.",
+  description: "Registers a new court entity in the Saiban jurisdictional registry with validation against existing entries.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     courtName: reqStr(),
-    courtRomaji: reqStr(),
+    courtCode: reqStr(),
     jurisdictionLevel: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
@@ -359,16 +469,16 @@ export const actionRegisterSaibanCourt = defineCreateObjectAction({
 });
 
 export const actionAssignJudgeToCourt = defineCreateObjectAction({
-  objectType: objSaibanJudge,
+  objectType: objJudgeAssignment,
   apiName: "assign-judge-to-court",
   displayName: "Assign Judge to Court",
-  description: "Links a judge record to a court entity, updating the judge's active assignment and recording the appointment.",
+  description: "Creates a judge assignment record linking a judge to a specific court, enforcing rank and rotation constraints.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     judgeName: reqStr(),
-    judgeRomaji: reqStr(),
-    specializationCode: reqStr(),
+    judgeRank: reqInt(),
+    assignmentStart: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -377,17 +487,17 @@ export const actionAssignJudgeToCourt = defineCreateObjectAction({
   },
 });
 
-export const actionFileSaibanJiken = defineCreateObjectAction({
-  objectType: objSaibanJiken,
-  apiName: "file-saiban-jiken",
-  displayName: "File New Case",
-  description: "Registers a new case matter, assigns a case number, and links it to the appropriate court based on jurisdiction mapping.",
+export const actionFileCase = defineCreateObjectAction({
+  objectType: objCaseRecord,
+  apiName: "file-case",
+  displayName: "File Case",
+  description: "Files a new case record, computing initial complexity score and routing to appropriate jurisdiction.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     caseNumber: reqStr(),
-    caseTitle: reqStr(),
-    caseTypeCode: reqStr(),
+    caseType: reqStr(),
+    filingDate: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -397,16 +507,16 @@ export const actionFileSaibanJiken = defineCreateObjectAction({
 });
 
 export const actionScheduleTrialEvent = defineCreateObjectAction({
-  objectType: objSaibanTrialEvent,
+  objectType: objTrialEvent,
   apiName: "schedule-trial-event",
   displayName: "Schedule Trial Event",
-  description: "Creates a new trial event linked to an existing case, setting the hearing date and determining virtual or in-person format.",
+  description: "Schedules a new trial event for a case, validating against court availability and judge assignments.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     eventDate: reqTs(),
-    eventStatus: reqStr(),
-    durationMinutes: reqInt(),
+    eventCategory: reqStr(),
+    estimatedDurationMinutes: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -415,17 +525,17 @@ export const actionScheduleTrialEvent = defineCreateObjectAction({
   },
 });
 
-export const actionCaptureRegistrySnapshot = defineCreateObjectAction({
-  objectType: objSaibanRegistrySnapshot,
-  apiName: "capture-registry-snapshot",
-  displayName: "Capture Registry Snapshot",
-  description: "Generates an immutable point-in-time snapshot of the current court and judge registry state with integrity checksum.",
+export const actionVerifyRegistryIntegrity = defineCreateObjectAction({
+  objectType: objRegistryIntegrityRecord,
+  apiName: "verify-registry-integrity",
+  displayName: "Verify Registry Integrity",
+  description: "Performs a byte-level integrity verification of registry artifacts against their authoritative source digest.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    snapshotVersion: reqStr(),
-    totalCourtCount: reqInt(),
-    totalJudgeCount: reqInt(),
+    sourceDigest: reqStr(),
+    verifiedDigest: reqStr(),
+    byteCount: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -434,17 +544,17 @@ export const actionCaptureRegistrySnapshot = defineCreateObjectAction({
   },
 });
 
-export const actionResolveSaibanJiken = defineCreateObjectAction({
-  objectType: objSaibanJiken,
-  apiName: "resolve-saiban-jiken",
-  displayName: "Resolve Case",
-  description: "Marks a case as resolved, closes all pending trial events, and records the final disposition.",
+export const actionEscalateCase = defineCreateObjectAction({
+  objectType: objCaseRecord,
+  apiName: "escalate-case",
+  displayName: "Escalate Case",
+  description: "Escalates a case to a higher jurisdictional court, updating the case status and reassigning trial events.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     caseNumber: reqStr(),
-    caseTitle: reqStr(),
-    caseTypeCode: reqStr(),
+    caseType: reqStr(),
+    filingDate: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

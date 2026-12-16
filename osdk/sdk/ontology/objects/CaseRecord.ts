@@ -1,7 +1,8 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { SaibanCourt } from './SaibanCourt.js';
+import type { CourtRegistry } from './CourtRegistry.js';
+import type { TrialEvent } from './TrialEvent.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -15,38 +16,55 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace SaibanRegistrySnapshot {
+export namespace CaseRecord {
   export type PropertyKeys =
-    | 'capturedAt'
-    | 'checksumHash'
+    | 'canonicalTargetId'
+    | 'caseNumber'
+    | 'caseType'
+    | 'complexityScore'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
+    | 'filingDate'
     | 'governanceStatus'
-    | 'snapshotVersion'
-    | 'totalCourtCount'
-    | 'totalJudgeCount'
+    | 'isEscalated'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'status'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly capturedCourts: SaibanCourt.ObjectSet;
+    readonly assignedCases: CourtRegistry.ObjectSet;
+    readonly trialEvents: TrialEvent.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CapturedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly capturedAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ChecksumHash'
+     *   display name: 'CaseNumber'
      */
-    readonly checksumHash: $PropType['string'] | undefined;
+    readonly caseNumber: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CaseType'
+     */
+    readonly caseType: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ComplexityScore'
+     */
+    readonly complexityScore: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -74,27 +92,39 @@ export namespace SaibanRegistrySnapshot {
     /**
      *   property status: active
      *
+     *   display name: 'FilingDate'
+     */
+    readonly filingDate: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SnapshotVersion'
+     *   display name: 'IsEscalated'
      */
-    readonly snapshotVersion: $PropType['string'] | undefined;
+    readonly isEscalated: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TotalCourtCount'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly totalCourtCount: $PropType['integer'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TotalJudgeCount'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly totalJudgeCount: $PropType['integer'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Status'
+     */
+    readonly status: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -110,35 +140,35 @@ export namespace SaibanRegistrySnapshot {
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<SaibanRegistrySnapshot, SaibanRegistrySnapshot.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<CaseRecord, CaseRecord.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof SaibanRegistrySnapshot.Props = keyof SaibanRegistrySnapshot.Props,
-  > = $Osdk.Instance<SaibanRegistrySnapshot, OPTIONS, K>;
+    K extends keyof CaseRecord.Props = keyof CaseRecord.Props,
+  > = $Osdk.Instance<CaseRecord, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof SaibanRegistrySnapshot.Props = keyof SaibanRegistrySnapshot.Props,
+    K extends keyof CaseRecord.Props = keyof CaseRecord.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface SaibanRegistrySnapshot extends $ObjectTypeDefinition {
+export interface CaseRecord extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'SaibanRegistrySnapshot';
+  apiName: 'CaseRecord';
   primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: SaibanRegistrySnapshot.ObjectSet;
-    props: SaibanRegistrySnapshot.Props;
-    linksType: SaibanRegistrySnapshot.Links;
-    strictProps: SaibanRegistrySnapshot.StrictProps;
+    objectSet: CaseRecord.ObjectSet;
+    props: CaseRecord.Props;
+    linksType: CaseRecord.Links;
+    strictProps: CaseRecord.StrictProps;
     requiredProps: 'entityId';
-    apiName: 'SaibanRegistrySnapshot';
-    description: 'An immutable point-in-time snapshot of the court registry state, used for audit and migration verification.';
-    displayName: 'Registry Snapshot';
+    apiName: 'CaseRecord';
+    description: 'A case (jiken) tracked within the Saiban system, representing a legal matter under adjudication.';
+    displayName: 'Case Record';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -146,13 +176,14 @@ export interface SaibanRegistrySnapshot extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      capturedCourts: $ObjectMetadata.Link<SaibanCourt, true>;
+      assignedCases: $ObjectMetadata.Link<CourtRegistry, true>;
+      trialEvents: $ObjectMetadata.Link<TrialEvent, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,15 +192,27 @@ export interface SaibanRegistrySnapshot extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CapturedAt'
+       *   display name: 'CanonicalTargetId'
        */
-      capturedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ChecksumHash'
+       *   display name: 'CaseNumber'
        */
-      checksumHash: $PropertyDef<'string', 'nullable', 'single'>;
+      caseNumber: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CaseType'
+       */
+      caseType: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ComplexityScore'
+       */
+      complexityScore: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,27 +240,39 @@ export interface SaibanRegistrySnapshot extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'FilingDate'
+       */
+      filingDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SnapshotVersion'
+       *   display name: 'IsEscalated'
        */
-      snapshotVersion: $PropertyDef<'string', 'nullable', 'single'>;
+      isEscalated: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TotalCourtCount'
+       *   display name: 'OntologyVerificationState'
        */
-      totalCourtCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TotalJudgeCount'
+       *   display name: 'RepositoryAnchorId'
        */
-      totalJudgeCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Status'
+       */
+      status: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -231,7 +286,7 @@ export interface SaibanRegistrySnapshot extends $ObjectTypeDefinition {
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
-    rid: 'ri.SaibanRegistrySnapshot';
+    rid: 'ri.CaseRecord';
     status: 'ACTIVE';
     titleProperty: 'entityId';
     type: 'object';
@@ -239,13 +294,13 @@ export interface SaibanRegistrySnapshot extends $ObjectTypeDefinition {
   };
 }
 
-export const SaibanRegistrySnapshot = {
+export const CaseRecord = {
   type: 'object',
-  apiName: 'SaibanRegistrySnapshot',
+  apiName: 'CaseRecord',
   osdkMetadata: $osdkMetadata,
   primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.SaibanRegistrySnapshot',
+    rid: 'ri.CaseRecord',
   },
-} satisfies SaibanRegistrySnapshot & { internalDoNotUseMetadata: { rid: string } } as SaibanRegistrySnapshot;
+} satisfies CaseRecord & { internalDoNotUseMetadata: { rid: string } } as CaseRecord;

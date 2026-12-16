@@ -1,6 +1,6 @@
 export { assignJudgeToCourt } from './actions/assignJudgeToCourt.js';
-export { captureRegistrySnapshot } from './actions/captureRegistrySnapshot.js';
-export { fileSaibanJiken } from './actions/fileSaibanJiken.js';
-export { registerSaibanCourt } from './actions/registerSaibanCourt.js';
-export { resolveSaibanJiken } from './actions/resolveSaibanJiken.js';
+export { escalateCase } from './actions/escalateCase.js';
+export { fileCase } from './actions/fileCase.js';
+export { registerCourt } from './actions/registerCourt.js';
 export { scheduleTrialEvent } from './actions/scheduleTrialEvent.js';
+export { verifyRegistryIntegrity } from './actions/verifyRegistryIntegrity.js';

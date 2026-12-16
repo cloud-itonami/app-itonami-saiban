@@ -1,6 +1,8 @@
-export { SaibanCourt } from './objects/SaibanCourt.js';
-export { SaibanJiken } from './objects/SaibanJiken.js';
-export { SaibanJudge } from './objects/SaibanJudge.js';
-export { SaibanKankatsu } from './objects/SaibanKankatsu.js';
-export { SaibanRegistrySnapshot } from './objects/SaibanRegistrySnapshot.js';
-export { SaibanTrialEvent } from './objects/SaibanTrialEvent.js';
+export { CaseRecord } from './objects/CaseRecord.js';
+export { CourtRegistry } from './objects/CourtRegistry.js';
+export { RepositoryAnchor } from './objects/RepositoryAnchor.js';
+export { JudgeAssignment } from './objects/JudgeAssignment.js';
+export { JurisdictionBoundary } from './objects/JurisdictionBoundary.js';
+export { SekaiShushuDomain } from './objects/SekaiShushuDomain.js';
+export { RegistryIntegrityRecord } from './objects/RegistryIntegrityRecord.js';
+export { TrialEvent } from './objects/TrialEvent.js';

@@ -8,32 +8,20 @@ import type {
 } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 
-export namespace fileSaibanJiken {
+export namespace verifyRegistryIntegrity {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    caseNumber: {
-      displayName: 'CaseNumber';
+    byteCount: {
+      displayName: 'ByteCount';
       multiplicity: false;
       nullable: false;
-      type: 'string';
+      type: 'integer';
     };
-    caseTitle: {
-      displayName: 'CaseTitle';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    caseTypeCode: {
-      displayName: 'CaseTypeCode';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    complexityScore: {
-      displayName: 'ComplexityScore';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
-      type: 'double';
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -59,23 +47,35 @@ export namespace fileSaibanJiken {
       nullable: false;
       type: 'string';
     };
-    filingDate: {
-      displayName: 'FilingDate';
-      multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
-    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    isResolved: {
-      displayName: 'IsResolved';
+    isIntegrityPass: {
+      displayName: 'IsIntegrityPass';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    sourceDigest: {
+      displayName: 'SourceDigest';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -89,19 +89,27 @@ export namespace fileSaibanJiken {
       nullable: false;
       type: 'string';
     };
+    verificationTimestamp: {
+      displayName: 'VerificationTimestamp';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    verifiedDigest: {
+      displayName: 'VerifiedDigest';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
   };
 
   /**
-   * Registers a new case matter, assigns a case number, and links it to the appropriate court based on jurisdiction mapping.
+   * Performs a byte-level integrity verification of registry artifacts against their authoritative source digest.
    */
   export interface Params {
-    readonly caseNumber: ActionParam.PrimitiveType<'string'>;
+    readonly byteCount: ActionParam.PrimitiveType<'integer'>;
 
-    readonly caseTitle: ActionParam.PrimitiveType<'string'>;
-
-    readonly caseTypeCode: ActionParam.PrimitiveType<'string'>;
-
-    readonly complexityScore?: ActionParam.PrimitiveType<'double'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -111,83 +119,93 @@ export namespace fileSaibanJiken {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly filingDate?: ActionParam.PrimitiveType<'timestamp'> | null;
-
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isResolved?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isIntegrityPass?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly sourceDigest: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
+
+    readonly verificationTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly verifiedDigest: ActionParam.PrimitiveType<'string'>;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Registers a new case matter, assigns a case number, and links it to the appropriate court based on jurisdiction mapping.
+     * Performs a byte-level integrity verification of registry artifacts against their authoritative source digest.
      */
     applyAction<OP extends ApplyActionOptions>(
-      args: fileSaibanJiken.Params,
+      args: verifyRegistryIntegrity.Params,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
 
     batchApplyAction<OP extends ApplyBatchActionOptions>(
-      args: ReadonlyArray<fileSaibanJiken.Params>,
+      args: ReadonlyArray<verifyRegistryIntegrity.Params>,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
   }
 }
 
 /**
- * Registers a new case matter, assigns a case number, and links it to the appropriate court based on jurisdiction mapping.
+ * Performs a byte-level integrity verification of registry artifacts against their authoritative source digest.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} caseNumber
- * @param {ActionParam.PrimitiveType<"string">} caseTitle
- * @param {ActionParam.PrimitiveType<"string">} caseTypeCode
- * @param {ActionParam.PrimitiveType<"double">} [complexityScore]
+ * @param {ActionParam.PrimitiveType<"integer">} byteCount
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"timestamp">} [filingDate]
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isResolved]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isIntegrityPass]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} sourceDigest
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
+ * @param {ActionParam.PrimitiveType<"timestamp">} [verificationTimestamp]
+ * @param {ActionParam.PrimitiveType<"string">} verifiedDigest
  */
-export interface fileSaibanJiken extends ActionDefinition<fileSaibanJiken.Signatures> {
+export interface verifyRegistryIntegrity extends ActionDefinition<verifyRegistryIntegrity.Signatures> {
   __DefinitionMetadata?: {
-    apiName: 'fileSaibanJiken';
-    description: 'Registers a new case matter, assigns a case number, and links it to the appropriate court based on jurisdiction mapping.';
-    displayName: 'File New Case';
+    apiName: 'verifyRegistryIntegrity';
+    description: 'Performs a byte-level integrity verification of registry artifacts against their authoritative source digest.';
+    displayName: 'Verify Registry Integrity';
     modifiedEntities: {
-      SaibanJiken: {
+      RegistryIntegrityRecord: {
         created: true;
         modified: false;
       };
     };
-    parameters: fileSaibanJiken.ParamsDefinition;
-    rid: 'ri.action.file-saiban-jiken';
+    parameters: verifyRegistryIntegrity.ParamsDefinition;
+    rid: 'ri.action.verify-registry-integrity';
     status: 'ACTIVE';
     type: 'action';
-    unsanitizedApiName: 'file-saiban-jiken';
+    unsanitizedApiName: 'verify-registry-integrity';
 
-    signatures: fileSaibanJiken.Signatures;
+    signatures: verifyRegistryIntegrity.Signatures;
   };
-  apiName: 'fileSaibanJiken';
+  apiName: 'verifyRegistryIntegrity';
   type: 'action';
-  unsanitizedApiName: 'file-saiban-jiken';
+  unsanitizedApiName: 'verify-registry-integrity';
   osdkMetadata: typeof $osdkMetadata;
 }
 
-export const fileSaibanJiken: fileSaibanJiken = {
-  apiName: 'fileSaibanJiken',
+export const verifyRegistryIntegrity: verifyRegistryIntegrity = {
+  apiName: 'verifyRegistryIntegrity',
   type: 'action',
-  unsanitizedApiName: 'file-saiban-jiken',
+  unsanitizedApiName: 'verify-registry-integrity',
   osdkMetadata: $osdkMetadata,
 };

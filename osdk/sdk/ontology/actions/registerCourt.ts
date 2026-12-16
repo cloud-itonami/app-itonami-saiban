@@ -8,17 +8,23 @@ import type {
 } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 
-export namespace registerSaibanCourt {
+export namespace registerCourt {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    courtName: {
-      displayName: 'CourtName';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    courtCode: {
+      displayName: 'CourtCode';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    courtRomaji: {
-      displayName: 'CourtRomaji';
+    courtName: {
+      displayName: 'CourtName';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -65,11 +71,29 @@ export namespace registerSaibanCourt {
       nullable: false;
       type: 'integer';
     };
-    registeredAt: {
-      displayName: 'RegisteredAt';
+    lastVerifiedTimestamp: {
+      displayName: 'LastVerifiedTimestamp';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    registrationTimestamp: {
+      displayName: 'RegistrationTimestamp';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,12 +110,14 @@ export namespace registerSaibanCourt {
   };
 
   /**
-   * Creates a new court registry entry with validated jurisdiction level and assigns initial operational status.
+   * Registers a new court entity in the Saiban jurisdictional registry with validation against existing entries.
    */
   export interface Params {
-    readonly courtName: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly courtRomaji: ActionParam.PrimitiveType<'string'>;
+    readonly courtCode: ActionParam.PrimitiveType<'string'>;
+
+    readonly courtName: ActionParam.PrimitiveType<'string'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -107,7 +133,13 @@ export namespace registerSaibanCourt {
 
     readonly jurisdictionLevel: ActionParam.PrimitiveType<'integer'>;
 
-    readonly registeredAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly lastVerifiedTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly registrationTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,29 +149,30 @@ export namespace registerSaibanCourt {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Creates a new court registry entry with validated jurisdiction level and assigns initial operational status.
+     * Registers a new court entity in the Saiban jurisdictional registry with validation against existing entries.
      */
     applyAction<OP extends ApplyActionOptions>(
-      args: registerSaibanCourt.Params,
+      args: registerCourt.Params,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
 
     batchApplyAction<OP extends ApplyBatchActionOptions>(
-      args: ReadonlyArray<registerSaibanCourt.Params>,
+      args: ReadonlyArray<registerCourt.Params>,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
   }
 }
 
 /**
- * Creates a new court registry entry with validated jurisdiction level and assigns initial operational status.
+ * Registers a new court entity in the Saiban jurisdictional registry with validation against existing entries.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} courtCode
  * @param {ActionParam.PrimitiveType<"string">} courtName
- * @param {ActionParam.PrimitiveType<"string">} courtRomaji
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
@@ -147,38 +180,41 @@ export namespace registerSaibanCourt {
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"boolean">} [isActive]
  * @param {ActionParam.PrimitiveType<"integer">} jurisdictionLevel
- * @param {ActionParam.PrimitiveType<"timestamp">} [registeredAt]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [lastVerifiedTimestamp]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [registrationTimestamp]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
-export interface registerSaibanCourt extends ActionDefinition<registerSaibanCourt.Signatures> {
+export interface registerCourt extends ActionDefinition<registerCourt.Signatures> {
   __DefinitionMetadata?: {
-    apiName: 'registerSaibanCourt';
-    description: 'Creates a new court registry entry with validated jurisdiction level and assigns initial operational status.';
+    apiName: 'registerCourt';
+    description: 'Registers a new court entity in the Saiban jurisdictional registry with validation against existing entries.';
     displayName: 'Register Court';
     modifiedEntities: {
-      SaibanCourt: {
+      CourtRegistry: {
         created: true;
         modified: false;
       };
     };
-    parameters: registerSaibanCourt.ParamsDefinition;
-    rid: 'ri.action.register-saiban-court';
+    parameters: registerCourt.ParamsDefinition;
+    rid: 'ri.action.register-court';
     status: 'ACTIVE';
     type: 'action';
-    unsanitizedApiName: 'register-saiban-court';
+    unsanitizedApiName: 'register-court';
 
-    signatures: registerSaibanCourt.Signatures;
+    signatures: registerCourt.Signatures;
   };
-  apiName: 'registerSaibanCourt';
+  apiName: 'registerCourt';
   type: 'action';
-  unsanitizedApiName: 'register-saiban-court';
+  unsanitizedApiName: 'register-court';
   osdkMetadata: typeof $osdkMetadata;
 }
 
-export const registerSaibanCourt: registerSaibanCourt = {
-  apiName: 'registerSaibanCourt',
+export const registerCourt: registerCourt = {
+  apiName: 'registerCourt',
   type: 'action',
-  unsanitizedApiName: 'register-saiban-court',
+  unsanitizedApiName: 'register-court',
   osdkMetadata: $osdkMetadata,
 };
